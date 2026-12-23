@@ -15,12 +15,14 @@ The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Proof
 
-1. **Lift** (`Lift.lean`). A network of width `w` is a locally uniform limit of
+Numbers refer to the revised manuscript.
+
+1. **Lift** (`Lift.lean`, Lemma 2.1). A network of width `w` is a locally uniform limit of
    projections of continuous injective maps into `ℝ^w`.
-2. **Frame** (`HurwitzRadon.lean`). There are `R(n)` linear maps
+2. **Frame** (`HurwitzRadon.lean`, Lemma 3.1). There are `R(n)` linear maps
    `u ↦ (P_α u, b_α·u) ∈ ℝ^(n+1)` with orthonormal values at unit vectors.
-3. **Target** (`Corrugation.lean`, `Target.lean`). This replaces Phillips'
-   submersion theorem. Put `w_i(x) = ((P_αᵀ x)_i)_α`, `C₀(x) = (b_α·x)_α`,
+3. **Target** (`Corrugation.lean`, `Target.lean`; Lemma 3.2 and Proposition
+   3.3). Put `w_i(x) = ((P_αᵀ x)_i)_α`, `C₀(x) = (b_α·x)_α`,
    `G₀ = 0`, and for `i = 1, …, n`
 
    ```text
@@ -33,7 +35,7 @@ The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
    when `δ` and then `1/N` are small at each step. The function
    `f = G + ½(|x|² - 1) C` satisfies `f(u) = f(-u)` and
    `im Df_u + im Df_(-u) = ℝ^m` on the unit sphere.
-4. **Obstruction** (`Target.lean`). If `g ≈ f` and `(g,h)` is injective into
+4. **Obstruction** (`Target.lean`, Proposition 2.2). If `g ≈ f` and `(g,h)` is injective into
    `ℝ^(n+m-1)`, the differences at the pairs near `(u,-u)` give an odd map
    `S^(n+m-1) → ℝ^(n+m-1)` without zeros, against Borsuk-Ulam.
 5. **Borsuk-Ulam** (`BorsukUlam/`). By approximation, it suffices to find real

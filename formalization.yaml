@@ -29,8 +29,7 @@ sources:
     type: "manuscript"
     relationship: "formalizes"
     note: >-
-      Theorem 1.1. The existence of the target function is proved by a different,
-      explicit construction; see fidelity.divergences.
+      Theorem 1.1, following Sections 2 and 3 of the revised manuscript.
     author_endorsement: "participated"
   - title: "Approximating continuous functions by ReLU nets of minimal width"
     authors:
@@ -50,8 +49,8 @@ status:
   scope: >-
     All of Theorem 1.1: the lower bound for every continuous monotone
     activation, and equality for ReLU and for leaky ReLU with any slope in
-    (0,1). The other results of the manuscript (the bundle criterion, the
-    limitations of the method and the conjecture) are not formalized.
+    (0,1). The other results of the manuscript (general coincidence pairs,
+    the bundle criterion, the limitations of the method and the conjecture) are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -63,8 +62,9 @@ automation:
       framework: "Claude Code"
       tool_setup: >-
         AI agent with shell access to Lean 4.35 and Mathlib. The agent wrote the
-        statement, the definitions, the modified proof and all Lean code from
-        the manuscript, using compiler feedback.
+        statement, the definitions and all Lean code, using compiler feedback. It
+        also proposed the explicit corrugation and the direct Borsuk-Ulam
+        argument, and drafted the matching revision of the manuscript.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -76,17 +76,17 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     The user supplied the manuscript and directed the scope. No independent
-    human review of the Lean code or of the modified argument is claimed.
+    human review of the Lean code or of the argument is claimed.
 
 fidelity:
   divergences: >-
-    The statement follows the manuscript. "Monotone" is read as nondecreasing or
-    nonincreasing. The proof differs in three places. (1) Phillips' submersion
-    theorem is replaced by an explicit corrugation built from sines and cosines.
-    (2) The Thom class argument is replaced by the Borsuk-Ulam theorem, which is
-    proved here from polynomial approximation and commuting matrices in odd
-    dimension. (3) Networks are approximated by continuous injective maps
-    instead of smooth diffeomorphisms, which is all the argument uses.
+    The statement follows the manuscript. The proof follows Sections 2 and 3 of
+    the revised manuscript, with three differences. The antipodal pairs are built
+    directly from the frame vectors instead of a right inverse of the
+    differential. The maximum norm replaces the Euclidean norm on the output
+    space in the Borsuk-Ulam step. The Borsuk-Ulam theorem, the Radon-Hurwitz
+    matrices and the Hanin-Sellke upper bound, which the manuscript cites, are
+    proved here.
 
 review:
   status: "self-assessed"
