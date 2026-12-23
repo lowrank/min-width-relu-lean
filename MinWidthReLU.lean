@@ -14,3 +14,4 @@ public import MinWidthReLU.LowerBound
 public import MinWidthReLU.UpperRelu
 public import MinWidthReLU.UpperLeaky
 public import MinWidthReLU.Main
+public import MinWidthReLU.Direct

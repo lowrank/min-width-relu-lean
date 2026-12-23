@@ -15,7 +15,10 @@ The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Proof
 
-Numbers refer to the revised manuscript.
+Numbers refer to the revised manuscript. [`PROOF.md`](PROOF.md) is a self-contained
+note with a second proof from Borsuk-Ulam alone, formalized in
+`MinWidthReLU/Direct.lean`. The two proofs differ only in how the pairs in step 4
+are obtained.
 
 1. **Lift** (`Lift.lean`, Lemma 2.1). A network of width `w` is a locally uniform limit of
    projections of continuous injective maps into `ℝ^w`.
@@ -55,7 +58,9 @@ Numbers refer to the revised manuscript.
 
 - `Challenge.lean`: the statements to audit, with deliberate `sorry`s.
 - `Solution.lean`: the same statements, proved.
-- `MinWidthReLU/`: the proof development.
+- `MinWidthReLU/`: the proof development. `Direct.lean` is the side proof; nothing
+  in `Solution.lean` depends on it.
+- `PROOF.md`: the side proof in mathematical language.
 - `comparator.json`: the declarations compared by `lake comparator`.
 - `formalization.yaml`: provenance and review metadata.
 

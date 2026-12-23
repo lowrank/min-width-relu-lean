@@ -24,24 +24,23 @@ theorem hasFrame_R (n : ℕ) : HasFrame n (R n) := by
   · exact h n ▸ (hasClifford_radonHurwitz n).hasFrame
   · exact h (n + 1) ▸ (hasClifford_radonHurwitz (n + 1)).hasFrame_succ
 
-theorem not_isUniversalWidth {σ : ℝ → ℝ} (hσ : Continuous σ) (hm : Monotone σ ∨ Antitone σ)
-    {k m m' : ℕ} (h1 : 1 ≤ m') (hmm : m' ≤ m) (hR : m' ≤ R (k + 1)) :
+/-- If no function near `f` on a compact set has an injective lift to
+`ℝ^(m'+k)`, then width `m'+k` is not enough for outputs in `ℝ^m`, `m' ≤ m`. -/
+theorem not_isUniversalWidth_of_obstruction {σ : ℝ → ℝ} (hσ : Continuous σ)
+    (hm : Monotone σ ∨ Antitone σ) {k m m' : ℕ} (h1 : 1 ≤ m') (hmm : m' ≤ m)
+    {f : (Fin (k + 1) → ℝ) → Fin m' → ℝ} (hfc : Continuous f)
+    {K : Set (Fin (k + 1) → ℝ)} (hK : IsCompact K) {ε : ℝ} (hε : 0 < ε)
+    (hobs : ∀ (g : (Fin (k + 1) → ℝ) → Fin m' → ℝ) (h : (Fin (k + 1) → ℝ) → Fin k → ℝ),
+      ContinuousOn g K → ContinuousOn h K → (∀ x ∈ K, ‖g x - f x‖ < ε) →
+        ¬ Set.InjOn (fun x => (g x, h x)) K) :
     ¬ IsUniversalWidth σ (k + 1) m (m' + k) := by
   intro hU
-  obtain ⟨f, hf⟩ := exists_isAntipodal ((hasFrame_R (k + 1)).mono hR)
-  -- the compact set is a ball containing the sphere in its interior
-  set K : Set (Fin (k + 1) → ℝ) := Metric.closedBall 0 2 with hK
-  have hSK : unitSphere (Fin (k + 1)) ⊆ interior K := fun u hu =>
-    interior_maximal Metric.ball_subset_closedBall Metric.isOpen_ball
-      (mem_ball_zero_iff.mpr ((norm_le_one_of_mem_unitSphere hu).trans_lt one_lt_two))
-  obtain ⟨ε, hε, hobs⟩ := hf.not_injective_lift rfl (Set.subset_univ K) hSK
-  have hfc : Continuous f := (contDiffOn_univ.mp hf.contDiffOn).continuous
   let f0 : E (k + 1) → E m := fun x => pad m' m (WithLp.toLp 2 (f (WithLp.ofLp x)))
   have hf0 : Continuous f0 :=
     (pad m' m).continuous_of_finiteDimensional.comp ((PiLp.continuous_toLp 2 _).comp
       (hfc.comp (PiLp.continuous_ofLp 2 _)))
   have hK' : IsCompact (WithLp.toLp 2 '' K : Set (E (k + 1))) :=
-    (isCompact_closedBall _ _).image (PiLp.continuous_toLp 2 _)
+    hK.image (PiLp.continuous_toLp 2 _)
   obtain ⟨F, hF, hFf⟩ := hU _ hK' f0 hf0.continuousOn (ε / 4) (by positivity)
   have hF' := hF.affine_comp (proj hmm).toAffineMap
   obtain ⟨g', hg', hg'F⟩ := hF'.exists_lift hσ hm (show k + 1 ≤ m' + k by omega)
@@ -83,6 +82,18 @@ theorem not_isUniversalWidth {σ : ℝ → ℝ} (hσ : Continuous σ) (hm : Mono
       · exact congrFun hg i
       · exact congrFun hh i
     exact WithLp.toLp_injective 2 (hGi this)
+
+theorem not_isUniversalWidth {σ : ℝ → ℝ} (hσ : Continuous σ) (hm : Monotone σ ∨ Antitone σ)
+    {k m m' : ℕ} (h1 : 1 ≤ m') (hmm : m' ≤ m) (hR : m' ≤ R (k + 1)) :
+    ¬ IsUniversalWidth σ (k + 1) m (m' + k) := by
+  obtain ⟨f, hf⟩ := exists_isAntipodal ((hasFrame_R (k + 1)).mono hR)
+  -- the compact set is a ball containing the sphere in its interior
+  have hSK : unitSphere (Fin (k + 1)) ⊆ interior (Metric.closedBall 0 2) := fun u hu =>
+    interior_maximal Metric.ball_subset_closedBall Metric.isOpen_ball
+      (mem_ball_zero_iff.mpr ((norm_le_one_of_mem_unitSphere hu).trans_lt one_lt_two))
+  obtain ⟨ε, hε, hobs⟩ := hf.not_injective_lift rfl (Set.subset_univ _) hSK
+  exact not_isUniversalWidth_of_obstruction hσ hm h1 hmm
+    (contDiffOn_univ.mp hf.contDiffOn).continuous (isCompact_closedBall _ _) hε hobs
 
 theorem IsUniversalWidth.mono {σ : ℝ → ℝ} {n m w w' : ℕ} (h : w ≤ w')
     (hU : IsUniversalWidth σ n m w) : IsUniversalWidth σ n m w' := by
