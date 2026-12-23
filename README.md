@@ -60,8 +60,6 @@ The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 lake exe cache get
 python3 scripts/check-lean-sources.py
 lake build
-(cd docbuild && lake build MinWidthReLU:docs)
-ruby scripts/validate-formalization.rb
 ./scripts/verify-comparator.sh
 ```
 
