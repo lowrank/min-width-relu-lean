@@ -1,8 +1,16 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["MinWidthReLU.main_result"],
+  "theorem_names": [
+    "MinWidthReLU.minWidth_lower_bound",
+    "MinWidthReLU.minWidth_relu",
+    "MinWidthReLU.minWidth_leakyRelu"
+  ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
   "enable_nanoda": true
 }
