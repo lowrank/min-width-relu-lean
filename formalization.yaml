@@ -81,10 +81,9 @@ automation:
 fidelity:
   divergences: >-
     The statement follows the manuscript. The proof follows Sections 2 and 3 of
-    the revised manuscript, with three differences. The antipodal pairs are built
-    directly from the frame vectors instead of a right inverse of the
-    differential. The maximum norm replaces the Euclidean norm on the output
-    space in the Borsuk-Ulam step. The Borsuk-Ulam theorem, the Radon-Hurwitz
+    the revised manuscript, with two differences. The maximum norm replaces the
+    Euclidean norm in the estimates of Propositions 2.2 and 3.3. The Borsuk-Ulam
+    theorem, the Radon-Hurwitz
     matrices and the Hanin-Sellke upper bound, which the manuscript cites, are
     proved here.
 

@@ -35,8 +35,11 @@ Numbers refer to the revised manuscript.
    when `δ` and then `1/N` are small at each step. The function
    `f = G + ½(|x|² - 1) C` satisfies `f(u) = f(-u)` and
    `im Df_u + im Df_(-u) = ℝ^m` on the unit sphere.
-4. **Obstruction** (`Target.lean`, Proposition 2.2). If `g ≈ f` and `(g,h)` is injective into
-   `ℝ^(n+m-1)`, the differences at the pairs near `(u,-u)` give an odd map
+4. **Obstruction** (`Obstruction.lean`, Proposition 2.2). This applies to any `f`
+   with the two properties in step 3, however it is obtained. The right inverse
+   `Q_u = L_uᵀ(L_u L_uᵀ)⁻¹` of `L_u(v,w) = Df_u v - Df_(-u) w` gives the pairs
+   `(u,-u) + r Q_u t`. If `g ≈ f` and `(g,h)` is injective into `ℝ^(n+m-1)`, the
+   differences at these pairs give an odd map
    `S^(n+m-1) → ℝ^(n+m-1)` without zeros, against Borsuk-Ulam.
 5. **Borsuk-Ulam** (`BorsukUlam/`). By approximation, it suffices to find real
    zeros of odd-degree systems `∏_(k<d) (z_j - k) + s h_j(z) = 0` for large `s`.

@@ -28,53 +28,61 @@ theorem not_isUniversalWidth {σ : ℝ → ℝ} (hσ : Continuous σ) (hm : Mono
     {k m m' : ℕ} (h1 : 1 ≤ m') (hmm : m' ≤ m) (hR : m' ≤ R (k + 1)) :
     ¬ IsUniversalWidth σ (k + 1) m (m' + k) := by
   intro hU
-  obtain ⟨f, a, c, T⟩ := exists_target ((hasFrame_R (k + 1)).mono hR)
-  set Q := unitSphere (Fin (k + 1)) ×ˢ Metric.closedBall (0 : Fin m' → ℝ) 1 with hQ
-  have hc := T.pos
+  obtain ⟨f, hf⟩ := exists_isAntipodal ((hasFrame_R (k + 1)).mono hR)
+  -- the compact set is a ball containing the sphere in its interior
+  set K : Set (Fin (k + 1) → ℝ) := Metric.closedBall 0 2 with hK
+  have hSK : unitSphere (Fin (k + 1)) ⊆ interior K := fun u hu =>
+    interior_maximal Metric.ball_subset_closedBall Metric.isOpen_ball
+      (mem_ball_zero_iff.mpr ((norm_le_one_of_mem_unitSphere hu).trans_lt one_lt_two))
+  obtain ⟨ε, hε, hobs⟩ := hf.not_injective_lift rfl (Set.subset_univ K) hSK
+  have hfc : Continuous f := (contDiffOn_univ.mp hf.contDiffOn).continuous
   let f0 : E (k + 1) → E m := fun x => pad m' m (WithLp.toLp 2 (f (WithLp.ofLp x)))
   have hf0 : Continuous f0 :=
     (pad m' m).continuous_of_finiteDimensional.comp ((PiLp.continuous_toLp 2 _).comp
-      (T.cont.comp (PiLp.continuous_ofLp 2 _)))
-  let a' : (Fin (k + 1) → ℝ) × (Fin m' → ℝ) → E (k + 1) := fun p => WithLp.toLp 2 (a p)
-  have hK : IsCompact (a' '' Q) :=
-    (isCompact_params (k + 1) m').image ((PiLp.continuous_toLp 2 _).comp T.cont_pair)
-  obtain ⟨F, hF, hFf⟩ := hU _ hK f0 hf0.continuousOn (c / 16) (by positivity)
+      (hfc.comp (PiLp.continuous_ofLp 2 _)))
+  have hK' : IsCompact (WithLp.toLp 2 '' K : Set (E (k + 1))) :=
+    (isCompact_closedBall _ _).image (PiLp.continuous_toLp 2 _)
+  obtain ⟨F, hF, hFf⟩ := hU _ hK' f0 hf0.continuousOn (ε / 4) (by positivity)
   have hF' := hF.affine_comp (proj hmm).toAffineMap
   obtain ⟨g', hg', hg'F⟩ := hF'.exists_lift hσ hm (show k + 1 ≤ m' + k by omega)
     (Nat.le_add_right m' k)
-  obtain ⟨G, hG, hGi, hGd⟩ := hg'.2 _ hK (c / 16) (by positivity)
+  obtain ⟨G, hG, hGi, hGd⟩ := hg'.2 _ hK' (ε / 4) (by positivity)
   have hcoord : ∀ {j : ℕ} (v : E j) i, |v i| ≤ ‖v‖ := fun v i => by
     simpa using PiLp.norm_apply_le v i
-  refine T.not_injective_lift rfl (g := fun x i => G (WithLp.toLp 2 x) (Fin.castAdd k i))
-    (h := fun x i => G (WithLp.toLp 2 x) (Fin.natAdd m' i)) ?_ ?_ ?_ ?_
-  · exact continuous_pi fun i => (PiLp.continuous_apply 2 _ _).comp
-      (hG.comp (PiLp.continuous_toLp 2 _))
-  · exact continuous_pi fun i => (PiLp.continuous_apply 2 _ _).comp
-      (hG.comp (PiLp.continuous_toLp 2 _))
-  · intro x y hg hh
+  refine hobs (fun x i => G (WithLp.toLp 2 x) (Fin.castAdd k i))
+    (fun x i => G (WithLp.toLp 2 x) (Fin.natAdd m' i)) ?_ ?_ ?_ ?_
+  · exact (continuous_pi fun i => (PiLp.continuous_apply 2 _ _).comp
+      (hG.comp (PiLp.continuous_toLp 2 _))).continuousOn
+  · exact (continuous_pi fun i => (PiLp.continuous_apply 2 _ _).comp
+      (hG.comp (PiLp.continuous_toLp 2 _))).continuousOn
+  · intro x hx
+    have hp : WithLp.toLp 2 x ∈ (WithLp.toLp 2 '' K : Set (E (k + 1))) := ⟨x, hx, rfl⟩
+    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => ?_)
+      (half_lt_self hε)
+    have e1 := hGd _ hp
+    rw [dist_eq_norm] at e1
+    have e2 := (hcoord (G (WithLp.toLp 2 x) - g' (WithLp.toLp 2 x)) (Fin.castAdd k i)).trans e1.le
+    have e3 := (hcoord (F (WithLp.toLp 2 x) - f0 (WithLp.toLp 2 x)) (Fin.castLE hmm i)).trans
+      (hFf _ hp).le
+    have e4 : g' (WithLp.toLp 2 x) (Fin.castAdd k i) = F (WithLp.toLp 2 x) (Fin.castLE hmm i) :=
+      congrArg (fun v : E m' => v i) (hg'F (WithLp.toLp 2 x))
+    have e5 : f0 (WithLp.toLp 2 x) (Fin.castLE hmm i) = f x i := by
+      simp [f0, pad_apply]
+    rw [PiLp.sub_apply, e4] at e2
+    rw [PiLp.sub_apply, e5] at e3
+    rw [Pi.sub_apply, Real.norm_eq_abs]
+    change |G (WithLp.toLp 2 x) (Fin.castAdd k i) - f x i| ≤ ε / 2
+    rw [abs_le] at e2 e3 ⊢
+    constructor <;> linarith [e2.1, e2.2, e3.1, e3.2]
+  · intro x _ y _ hxy
+    have hg : _ = _ := congrArg Prod.fst hxy
+    have hh : _ = _ := congrArg Prod.snd hxy
     have : G (WithLp.toLp 2 x) = G (WithLp.toLp 2 y) := by
       ext i
       refine Fin.addCases (fun i => ?_) (fun i => ?_) i
       · exact congrFun hg i
       · exact congrFun hh i
     exact WithLp.toLp_injective 2 (hGi this)
-  · intro p hp1 hp2
-    have hp : a' p ∈ a' '' Q := ⟨p, ⟨hp1, by rwa [mem_closedBall_zero_iff]⟩, rfl⟩
-    refine (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => ?_
-    have e1 := hGd _ hp
-    rw [dist_eq_norm] at e1
-    have e2 := (hcoord (G (a' p) - g' (a' p)) (Fin.castAdd k i)).trans e1.le
-    have e3 := (hcoord (F (a' p) - f0 (a' p)) (Fin.castLE hmm i)).trans (hFf _ hp).le
-    have e4 : g' (a' p) (Fin.castAdd k i) = F (a' p) (Fin.castLE hmm i) :=
-      congrArg (fun v : E m' => v i) (hg'F (a' p))
-    have e5 : f0 (a' p) (Fin.castLE hmm i) = f (a p) i := by
-      simp [f0, a', pad_apply]
-    rw [PiLp.sub_apply, e4] at e2
-    rw [PiLp.sub_apply, e5] at e3
-    rw [Pi.sub_apply, Real.norm_eq_abs]
-    change |G (a' p) (Fin.castAdd k i) - f (a p) i| ≤ c / 8
-    rw [abs_le] at e2 e3 ⊢
-    constructor <;> linarith [e2.1, e2.2, e3.1, e3.2]
 
 theorem IsUniversalWidth.mono {σ : ℝ → ℝ} {n m w w' : ℕ} (h : w ≤ w')
     (hU : IsUniversalWidth σ n m w) : IsUniversalWidth σ n m w' := by

@@ -7,6 +7,7 @@ public import MinWidthReLU.BorsukUlam.OddZero
 public import MinWidthReLU.BorsukUlam.Main
 public import MinWidthReLU.HurwitzRadon
 public import MinWidthReLU.Corrugation
+public import MinWidthReLU.Obstruction
 public import MinWidthReLU.Target
 public import MinWidthReLU.Lift
 public import MinWidthReLU.LowerBound
