@@ -13,10 +13,10 @@ by `Solution.lean` may use arbitrary pinned Git dependencies. Keep the trusted
 statement surface in `Challenge.lean` much smaller.
 -/
 
-namespace PalomarTemplate
+namespace MinWidthReLU
 
 /-- The elementary library result used to prove the template's advertised statement. -/
 theorem add_self_eq_two_mul (n : ℕ) : n + n = 2 * n := by
   exact (Nat.two_mul n).symm
 
-end PalomarTemplate
+end MinWidthReLU
