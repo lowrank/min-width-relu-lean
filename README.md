@@ -1,24 +1,50 @@
 # min-width-relu-lean
 
-Lean 4.35 formalization, in [Palomar](https://palomar-registry.org/) format, of
-Theorem 1.1 of Y. Zhong and J. Zhou, *Minimal width for uniform approximation by
-ReLU networks via antipodal coincidences*.
+A Lean 4 proof of Theorem 1.1 of Y. Zhong and J. Zhou, *Minimal width for uniform
+approximation by ReLU networks via antipodal coincidences*.
 
-For `n ≥ 2`, `m ≥ 1` and `R(n) = max{ρ(n), ρ(n+1)}`, with `ρ` the Radon-Hurwitz
-number:
+Let `W_σ(n,m)` be the smallest width for which fully connected networks
+`ℝ^n → ℝ^m` with activation `σ` and arbitrary depth are uniformly dense in
+`C(K, ℝ^m)` for every compact `K`. Let `ρ` be the Radon-Hurwitz number and
+`R(n) = max{ρ(n), ρ(n+1)}`. For `n ≥ 2` and `m ≥ 1`:
 
-- `minWidth_lower_bound`: `W_σ(n,m) ≥ n + min{m, R(n)}` for every continuous
-  monotone activation `σ`;
-- `minWidth_relu`, `minWidth_leakyRelu`: `W_σ(n,m) = n + m` for `m ≤ R(n)`.
+| Lean theorem | Statement |
+|---|---|
+| `minWidth_lower_bound` | `W_σ(n,m) ≥ n + min{m, R(n)}` for every continuous monotone `σ` |
+| `minWidth_relu` | `W_ReLU(n,m) = n + m` if `m ≤ R(n)` |
+| `minWidth_leakyRelu` | `W_σ(n,m) = n + m` if `m ≤ R(n)`, for leaky ReLU with slope in `(0,1)` |
 
-The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
+The only topological input is the Borsuk-Ulam theorem, which is also proved here.
+The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The
+other results of the paper are not formalized.
 
-## Proof
+## Getting started
 
-Numbers refer to the revised manuscript. [`PROOF.md`](PROOF.md) is a self-contained
-note with a second proof from Borsuk-Ulam alone, formalized in
-`MinWidthReLU/Direct.lean`. The two proofs differ only in how the pairs in step 4
-are obtained.
+Install [elan](https://github.com/leanprover/elan), then run
+
+```text
+lake exe cache get
+lake build
+```
+
+The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports three `sorry`
+warnings, all from `Challenge.lean`, which only states the theorems.
+
+## Two proofs
+
+- The **main proof** follows Sections 2 and 3 of the paper. The theorems are in
+  `Solution.lean`.
+- The **side proof** is written out in [`PROOF.md`](PROOF.md) and formalized in
+  `MinWidthReLU/Direct.lean`, as `MinWidthReLU.Direct.minWidth_lower_bound`,
+  `minWidth_relu` and `minWidth_leakyRelu`.
+
+Both need only Borsuk-Ulam and share most steps. They differ in how the pairs of
+points in step 4 below are obtained: the main proof uses a right inverse of the
+differential, and the side proof an explicit formula.
+
+## Main proof
+
+Numbers refer to the paper.
 
 1. **Lift** (`Lift.lean`, Lemma 2.1). A network of width `w` is a locally uniform limit of
    projections of continuous injective maps into `ℝ^w`.
@@ -56,21 +82,22 @@ are obtained.
 
 ## Layout
 
-- `Challenge.lean`: the statements to audit, with deliberate `sorry`s.
+- `Challenge.lean`: the statements and definitions, without proofs.
 - `Solution.lean`: the same statements, proved.
-- `MinWidthReLU/`: the proof development. `Direct.lean` is the side proof; nothing
-  in `Solution.lean` depends on it.
+- `MinWidthReLU/`: the proof development.
 - `PROOF.md`: the side proof in mathematical language.
-- `comparator.json`: the declarations compared by `lake comparator`.
-- `formalization.yaml`: provenance and review metadata.
+- `comparator.json`, `scripts/`: configuration and scripts for the checks below.
+- `formalization.yaml`: provenance metadata.
 
 ## Checks
 
-```text
-lake exe cache get
-python3 scripts/check-lean-sources.py
-lake build
-./scripts/verify-comparator.sh
-```
+`lake build` checks all proofs. Two further checks run in CI:
 
-Submissions go through <https://submit.palomar-registry.org/>.
+- `python3 scripts/check-lean-sources.py` checks the module headers and file sizes.
+- `./scripts/verify-comparator.sh` checks that `Solution.lean` proves exactly the
+  statements in `Challenge.lean`, using Lean's kernel and two independent ones. It
+  needs `bubblewrap`.
+
+## License
+
+Apache-2.0, see [`LICENSE`](LICENSE).

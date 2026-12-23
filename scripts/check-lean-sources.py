@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check source requirements before builds; full Palomar verification is still required.
+"""Check module headers and file sizes of the Lean sources before builds.
 
 Scanner functions follow PalomarSubmission/scripts/source_requirements.py.
 """

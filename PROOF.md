@@ -26,7 +26,7 @@ W_\sigma(n,m)\ \ge\ n+\min(m,R(n)).
 ```
 
 If $m\le R(n)$, then $W_\sigma(n,m)=n+m$ for ReLU and for leaky ReLU
-$\sigma_a(t)=\max(t,at)$, $0<a<1$.
+$\sigma_a(t)=\max(t,at)$, $0\lt a\lt 1$.
 
 **Borsuk–Ulam.** A continuous odd map $S^N\to\mathbb R^N$ has a zero.
 
@@ -45,7 +45,7 @@ changes constants.
 
 **Lemma 1.** Let $w\ge\max(n,m)$ and let $F:\mathbb R^n\to\mathbb R^m$ be a network
 of width at most $w$ with continuous monotone activation. For every compact $K$ and
-$\eta>0$ there is a continuous injective map
+$\eta\gt 0$ there is a continuous injective map
 $(g,h):\mathbb R^n\to\mathbb R^m\times\mathbb R^{w-m}$ with
 $\vert g-F\vert\lt\eta$ on $K$.
 
@@ -53,7 +53,7 @@ $\vert g-F\vert\lt\eta$ on $K$.
 components of a composition of the inclusion $\mathbb R^n\to\mathbb R^w$, affine
 maps $T:\mathbb R^w\to\mathbb R^w$, and $\sigma$ applied to each coordinate.
 
-- If $\sigma$ is nondecreasing, $\sigma(t)+st$ is strictly increasing for $s>0$.
+- If $\sigma$ is nondecreasing, $\sigma(t)+st$ is strictly increasing for $s\gt 0$.
   If $\sigma$ is nonincreasing, use $\sigma(t)-st$.
 - $T+sI$ is injective unless $-s$ is an eigenvalue of the linear part of $T$, which
   excludes finitely many $s$.
@@ -116,7 +116,7 @@ The frame prescribes a derivative, but in general it is not the derivative of an
 function. Fast oscillations correct this, up to a term along a fixed odd function.
 
 **Lemma 3.** Let $w_1,\dots,w_n$ and $B$ be linear maps
-$\mathbb R^n\to\mathbb R^m$ and let $\varepsilon>0$. There are smooth functions
+$\mathbb R^n\to\mathbb R^m$ and let $\varepsilon\gt 0$. There are smooth functions
 $G,C:\mathbb R^n\to\mathbb R^m$ and $\Phi:\mathbb R^n\to\mathbb R$, with $G$ even and
 $C,\Phi$ odd, such that for $\vert x\vert\le 2$ and all $v$,
 
@@ -125,7 +125,7 @@ $C,\Phi$ odd, such that for $\vert x\vert\le 2$ and all $v$,
 \Big|DG_xv-\sum_i x_iw_i(v)-(D\Phi_xv)\,C(x)\Big|\le\varepsilon|v|.
 ```
 
-*Proof.* For $\delta,N>0$ let
+*Proof.* For $\delta,N\gt 0$ let
 
 ```math
 p(s)=\delta\sin(Ns),\qquad q(s)=\frac{2}{\delta N}\cos(Ns),\qquad
@@ -195,7 +195,7 @@ s=S-D\Phi_uV,\qquad
 q(u,t)=V+s\,u,
 ```
 
-and, for small $r>0$, let $a(u,t)=u+r\,q(u,t)$. This is continuous in $(u,t)$.
+and, for small $r\gt 0$, let $a(u,t)=u+r\,q(u,t)$. This is continuous in $(u,t)$.
 Replacing $(u,t)$ by $(-u,-t)$ leaves $V$, $S$ and $s$ unchanged, because $D\Phi$ is
 even. Hence $a(-u,-t)=-u+r(V-su)$.
 
@@ -269,8 +269,8 @@ maps $S^{n+m-1}$ to $\mathbb R^{m+n-1}$. By Borsuk–Ulam it has a zero $(y,z)$.
 - If $y=0$, then $\vert z\vert=1$ and $\Psi(0,z)\ne0$, a contradiction. So $y\ne 0$
   and $D(u,t)=0$.
 - If $\vert z\vert\le\vert y\vert$, then $A(u,t)=0$ too, a contradiction.
-- If $\vert z\vert>\vert y\vert$, then $\vert t\vert=1$ and (3) gives
-  $A(u,t)\cdot t\ge c-3c/4>0$. Since $z$ is a positive multiple of $t$, the first
+- If $\vert z\vert\gt \vert y\vert$, then $\vert t\vert=1$ and (3) gives
+  $A(u,t)\cdot t\ge c-3c/4\gt 0$. Since $z$ is a positive multiple of $t$, the first
   component of $\Psi(y,z)$ has a positive inner product with $t$, a contradiction.
   $\square$
 
@@ -300,7 +300,7 @@ two layers replace each $Y_j$ by $\min(\max(Y_j,\ell_j),\mu_j)$, because
 \min(Y,\mu)=\mu-\mathrm{ReLU}(\mu-Y).
 ```
 
-Let $\varepsilon>0$. Let $\vert f_j\vert\le M$ on $\vert x\vert\le\bar r+1$ with $M>0$, and
+Let $\varepsilon\gt 0$. Let $\vert f_j\vert\le M$ on $\vert x\vert\le\bar r+1$ with $M\gt 0$, and
 let $\vert f_j(x)-f_j(p)\vert\le\varepsilon$ there if $\vert x-p\vert\lt\delta$. For a
 point $p$ let
 
@@ -383,7 +383,7 @@ all exponents less than $d$.
    $l(1)\ne0$. With $v=g_j$ we obtain $g_j(\lambda)=0$. $\square$
 
 **C. Borsuk–Ulam.** Let $F:S^N\to\mathbb R^N$ be continuous and odd without zeros, so
-that $\max_j\vert F_j\vert\ge\eta>0$ on $S^N$. By Stone–Weierstrass there are polynomials
+that $\max_j\vert F_j\vert\ge\eta\gt 0$ on $S^N$. By Stone–Weierstrass there are polynomials
 $Q_j$ with $\vert Q_j-F_j\vert\lt\eta/2$ on $S^N$. Take an odd $d\ge\deg Q_j$. Keep the
 odd part of $Q_j$ and multiply its homogeneous parts by powers of
 $\vert x\vert^2$ to obtain a homogeneous polynomial $H_j$ of degree $d$ with
