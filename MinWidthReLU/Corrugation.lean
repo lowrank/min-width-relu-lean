@@ -8,7 +8,8 @@ public import MinWidthReLU.HurwitzRadon
 /-!
 # An explicit target by corrugation
 
-This file replaces the h-principle (Phillips' submersion theorem). Given linear
+This file gives an explicit construction that avoids Phillips' submersion theorem
+(see `Phillips.lean` for the proof that uses it). Given linear
 maps `w_i : ℝ^n → ℝ^m` and a linear map `B : ℝ^n → ℝ^m`, we construct smooth
 `G` (even), `C` (odd) and `φ` (odd) with `C ≈ B` and
 `DG_x v ≈ ∑ i, x_i w_i(v) + (Dφ_x v) C(x)` on a ball. The construction adds one
@@ -19,10 +20,11 @@ and `t + sin(2Nt)/(2N)`.
 namespace MinWidthReLU
 
 open Matrix
+open scoped ContDiff
 
 /-- The one-dimensional corrugation functions. -/
 theorem exists_corrugation {δ : ℝ} (hδ : 0 < δ) :
-    ∃ φ ψ σ : ℝ → ℝ, ContDiff ℝ 1 φ ∧ ContDiff ℝ 1 ψ ∧ ContDiff ℝ 1 σ ∧
+    ∃ φ ψ σ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ ContDiff ℝ ∞ ψ ∧ ContDiff ℝ ∞ σ ∧
       (∀ t, φ (-t) = -φ t) ∧ (∀ t, ψ (-t) = ψ t) ∧ (∀ t, σ (-t) = -σ t) ∧
       (∀ t, |φ t| ≤ δ) ∧ (∀ t, |ψ t| ≤ δ) ∧ (∀ t, |σ t - t| ≤ δ) ∧
       ∀ t, deriv σ t = ψ t * deriv φ t := by
@@ -96,6 +98,9 @@ theorem exists_corrugated (w : Fin n → (Fin n → ℝ) →L[ℝ] (Fin m → �
     have hδ0 : 0 < δ := by positivity
     have hδM : δ * M = ε / 2 := by rw [hδ]; field_simp
     obtain ⟨a, b, σ, ha, hb, hσ, oa, eb, oσ, ba, bb, bσ, hder⟩ := exists_corrugation hδ0
+    replace ha : ContDiff ℝ 1 a := ha.of_le (by simp)
+    replace hb : ContDiff ℝ 1 b := hb.of_le (by simp)
+    replace hσ : ContDiff ℝ 1 σ := hσ.of_le (by simp)
     have hp : ContDiff ℝ 1 fun x : Fin n → ℝ => x i := by fun_prop
     refine ⟨fun x => G x + σ (x i) • w i x + a (x i) • C x, fun x => C x + b (x i) • w i x,
       fun x => φ x + a (x i), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

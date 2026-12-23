@@ -9,9 +9,9 @@ and compactness.
 The Lean version is [`MinWidthReLU/Direct.lean`](MinWidthReLU/Direct.lean). It is
 a side proof: the main proof (`Solution.lean`) also needs only Borsuk–Ulam. The two
 share most steps and differ in Step 4, see
-[the comparison](#comparison-with-the-main-proof). The paper takes a different route,
-which uses Phillips' submersion theorem where Steps 3 and 4 give an explicit
-construction.
+[the comparison](#comparison-with-the-main-proof). The paper takes a different route
+through Phillips' submersion theorem, formalized in `MinWidthReLU/PhillipsRoute.lean`
+and described in [`PHILLIPS.md`](PHILLIPS.md).
 
 ## Statement
 

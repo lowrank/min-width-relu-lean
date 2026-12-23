@@ -15,3 +15,5 @@ public import MinWidthReLU.UpperRelu
 public import MinWidthReLU.UpperLeaky
 public import MinWidthReLU.Main
 public import MinWidthReLU.Direct
+public import MinWidthReLU.Phillips
+public import MinWidthReLU.PhillipsRoute

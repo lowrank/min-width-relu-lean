@@ -14,7 +14,6 @@ Let `W_σ(n,m)` be the smallest width for which fully connected networks
 | `minWidth_relu` | `W_ReLU(n,m) = n + m` if `m ≤ R(n)` |
 | `minWidth_leakyRelu` | `W_σ(n,m) = n + m` if `m ≤ R(n)`, for leaky ReLU with slope in `(0,1)` |
 
-The only topological input is the Borsuk-Ulam theorem, which is also proved here.
 The proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`. The
 other results of the paper are not formalized.
 
@@ -30,12 +29,23 @@ lake build
 The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports three `sorry`
 warnings, all from `Challenge.lean`, which only states the theorems.
 
-## Proof
+## Two proofs
 
-The proof uses Borsuk-Ulam as its only topological input. This differs from the
-paper, whose proof uses Phillips' submersion theorem to obtain the function `f`
-in step 3. Here `f` is given by an explicit formula instead. The theorem proved is
-the same.
+The repository contains two complete proofs of all three theorems.
+
+| | Explicit construction | Through Phillips' theorem |
+|---|---|---|
+| Theorems | `Solution.lean` | `MinWidthReLU/PhillipsRoute.lean` |
+| Note | [`PROOF.md`](PROOF.md) | [`PHILLIPS.md`](PHILLIPS.md) |
+| Target function `f` | explicit formula | from a submersion `P` on a bundle over `ℝP^(n-1)` |
+| Relation to the paper | shorter alternative | follows the paper |
+
+They share the approximation by injective maps, the Radon-Hurwitz matrices, the
+Borsuk-Ulam obstruction and the upper bound. The Borsuk-Ulam theorem and the case of
+Phillips' theorem that is needed, near the zero section of the bundle, are proved
+here and not assumed.
+
+### Explicit construction
 
 1. **Lift** (`Lift.lean`). A network of width `w` is a locally uniform limit of
    projections of continuous injective maps into `ℝ^w`.
@@ -75,12 +85,19 @@ proof, formalized in `MinWidthReLU/Direct.lean`, in which the pairs of points in
 step 4 come from an explicit formula instead of the right inverse `Q_u`.
 `Solution.lean` does not depend on this variant.
 
+### Through Phillips' theorem
+
+Steps 1, 2, 4, 5 and 6 are the same. In step 3, the Radon-Hurwitz matrices give
+sections of `(n+1)γ` over `ℝP^(n-1)`, hence a bundle epimorphism `TE → ℝ^m`, where
+`E` is the total space of `1 ⊕ γ`. Phillips' theorem turns it into a submersion `P`
+near the zero section, and `f(u + su) = P([u], s, s ℓ_u)`.
+
 ## Layout
 
 - `Challenge.lean`: the statements and definitions, without proofs.
 - `Solution.lean`: the same statements, proved.
 - `MinWidthReLU/`: the proof development.
-- `PROOF.md`: the proof in mathematical language.
+- `PROOF.md`, `PHILLIPS.md`: the two proofs in mathematical language.
 - `comparator.json`, `scripts/`: configuration and scripts for the checks below.
 - `formalization.yaml`: provenance metadata.
 

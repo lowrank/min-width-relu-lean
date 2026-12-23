@@ -29,7 +29,7 @@ sources:
     type: "manuscript"
     relationship: "formalizes"
     note: >-
-      The statement of Theorem 1.1. The proof takes a different route.
+      Theorem 1.1. One of the two proofs follows the manuscript.
     author_endorsement: "participated"
   - title: "Approximating continuous functions by ReLU nets of minimal width"
     authors:
@@ -64,7 +64,8 @@ automation:
         AI agent with shell access to Lean 4.35 and Mathlib. The agent wrote the
         statement, the definitions and all Lean code, using compiler feedback. It
         also proposed the explicit corrugation and the direct Borsuk-Ulam
-        argument.
+        argument, and the convex integration proof of the needed case of Phillips'
+        theorem. The route through Phillips' theorem is from the manuscript.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -80,11 +81,12 @@ automation:
 
 fidelity:
   divergences: >-
-    The statement follows the manuscript. The proof takes a different route, with
-    the Borsuk-Ulam theorem as its only topological input. The manuscript uses
-    Phillips' submersion theorem to obtain the target function, while here it is
-    given by an explicit corrugation. The Borsuk-Ulam theorem, the Radon-Hurwitz
-    matrices and the Hanin-Sellke upper bound are proved here.
+    The statement follows the manuscript. There are two proofs. The one in
+    PhillipsRoute.lean follows the manuscript. It proves the needed case of
+    Phillips' submersion theorem, near the zero section, and uses the Borsuk-Ulam
+    theorem in place of Thom classes. The one in Solution.lean replaces Phillips'
+    theorem by an explicit corrugation. The Borsuk-Ulam theorem, the
+    Radon-Hurwitz matrices and the Hanin-Sellke upper bound are proved here.
 
 review:
   status: "self-assessed"
