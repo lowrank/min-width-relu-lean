@@ -29,7 +29,7 @@ sources:
     type: "manuscript"
     relationship: "formalizes"
     note: >-
-      Theorem 1.1, following Sections 2 and 3 of the revised manuscript.
+      The statement of Theorem 1.1. The proof takes a different route.
     author_endorsement: "participated"
   - title: "Approximating continuous functions by ReLU nets of minimal width"
     authors:
@@ -64,7 +64,7 @@ automation:
         AI agent with shell access to Lean 4.35 and Mathlib. The agent wrote the
         statement, the definitions and all Lean code, using compiler feedback. It
         also proposed the explicit corrugation and the direct Borsuk-Ulam
-        argument, and drafted the matching revision of the manuscript.
+        argument.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -80,12 +80,11 @@ automation:
 
 fidelity:
   divergences: >-
-    The statement follows the manuscript. The proof follows Sections 2 and 3 of
-    the revised manuscript, with two differences. The maximum norm replaces the
-    Euclidean norm in the estimates of Propositions 2.2 and 3.3. The Borsuk-Ulam
-    theorem, the Radon-Hurwitz
-    matrices and the Hanin-Sellke upper bound, which the manuscript cites, are
-    proved here.
+    The statement follows the manuscript. The proof takes a different route, with
+    the Borsuk-Ulam theorem as its only topological input. The manuscript uses
+    Phillips' submersion theorem to obtain the target function, while here it is
+    given by an explicit corrugation. The Borsuk-Ulam theorem, the Radon-Hurwitz
+    matrices and the Hanin-Sellke upper bound are proved here.
 
 review:
   status: "self-assessed"

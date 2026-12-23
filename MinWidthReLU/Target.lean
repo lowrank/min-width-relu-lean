@@ -7,7 +7,7 @@ public import MinWidthReLU.Obstruction
 @[expose] public section
 
 /-!
-# The target function (Proposition 3.3)
+# The target function
 
 From a Radon-Hurwitz frame and the corrugation lemma we obtain
 `f = G + ½(|x|² - 1) C` with `f(u) = f(-u)` and `im Df_u + im Df_(-u) = ℝ^m`
@@ -20,7 +20,7 @@ open Matrix
 
 variable {n m : ℕ}
 
-/-- **Proposition 3.3 of the paper.** A Radon-Hurwitz frame gives a function on
+/-- **Existence of the target.** A Radon-Hurwitz frame gives a function on
 `ℝ^n` satisfying the antipodal condition. -/
 theorem exists_isAntipodal (h : HasFrame n m) :
     ∃ f : (Fin n → ℝ) → Fin m → ℝ, IsAntipodal Set.univ f := by

@@ -7,9 +7,11 @@ submersion theorems are used. The remaining ingredients are matrices, calculus
 and compactness.
 
 The Lean version is [`MinWidthReLU/Direct.lean`](MinWidthReLU/Direct.lean). It is
-a side proof: the main proof (`Solution.lean`) also needs only Borsuk–Ulam, but
-follows Sections 2 and 3 of the paper. The two share most steps and differ in
-Step 4, see [the comparison](#comparison-with-the-main-proof).
+a side proof: the main proof (`Solution.lean`) also needs only Borsuk–Ulam. The two
+share most steps and differ in Step 4, see
+[the comparison](#comparison-with-the-main-proof). The paper takes a different route,
+which uses Phillips' submersion theorem where Steps 3 and 4 give an explicit
+construction.
 
 ## Statement
 

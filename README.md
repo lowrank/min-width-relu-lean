@@ -30,28 +30,18 @@ lake build
 The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports three `sorry`
 warnings, all from `Challenge.lean`, which only states the theorems.
 
-## Two proofs
+## Proof
 
-- The **main proof** follows Sections 2 and 3 of the paper. The theorems are in
-  `Solution.lean`.
-- The **side proof** is written out in [`PROOF.md`](PROOF.md) and formalized in
-  `MinWidthReLU/Direct.lean`, as `MinWidthReLU.Direct.minWidth_lower_bound`,
-  `minWidth_relu` and `minWidth_leakyRelu`.
+The proof uses Borsuk-Ulam as its only topological input. This differs from the
+paper, whose proof uses Phillips' submersion theorem to obtain the function `f`
+in step 3. Here `f` is given by an explicit formula instead. The theorem proved is
+the same.
 
-Both need only Borsuk-Ulam and share most steps. They differ in how the pairs of
-points in step 4 below are obtained: the main proof uses a right inverse of the
-differential, and the side proof an explicit formula.
-
-## Main proof
-
-Numbers refer to the paper.
-
-1. **Lift** (`Lift.lean`, Lemma 2.1). A network of width `w` is a locally uniform limit of
+1. **Lift** (`Lift.lean`). A network of width `w` is a locally uniform limit of
    projections of continuous injective maps into `ℝ^w`.
-2. **Frame** (`HurwitzRadon.lean`, Lemma 3.1). There are `R(n)` linear maps
+2. **Frame** (`HurwitzRadon.lean`). There are `R(n)` linear maps
    `u ↦ (P_α u, b_α·u) ∈ ℝ^(n+1)` with orthonormal values at unit vectors.
-3. **Target** (`Corrugation.lean`, `Target.lean`; Lemma 3.2 and Proposition
-   3.3). Put `w_i(x) = ((P_αᵀ x)_i)_α`, `C₀(x) = (b_α·x)_α`,
+3. **Target** (`Corrugation.lean`, `Target.lean`). Put `w_i(x) = ((P_αᵀ x)_i)_α`, `C₀(x) = (b_α·x)_α`,
    `G₀ = 0`, and for `i = 1, …, n`
 
    ```text
@@ -64,7 +54,7 @@ Numbers refer to the paper.
    when `δ` and then `1/N` are small at each step. The function
    `f = G + ½(|x|² - 1) C` satisfies `f(u) = f(-u)` and
    `im Df_u + im Df_(-u) = ℝ^m` on the unit sphere.
-4. **Obstruction** (`Obstruction.lean`, Proposition 2.2). This applies to any `f`
+4. **Obstruction** (`Obstruction.lean`). This applies to any `f`
    with the two properties in step 3, however it is obtained. The right inverse
    `Q_u = L_uᵀ(L_u L_uᵀ)⁻¹` of `L_u(v,w) = Df_u v - Df_(-u) w` gives the pairs
    `(u,-u) + r Q_u t`. If `g ≈ f` and `(g,h)` is injective into `ℝ^(n+m-1)`, the
@@ -80,12 +70,17 @@ Numbers refer to the paper.
    the input and `m` running outputs, which are clamped between affine functions
    at the points of a finite net ordered by norm.
 
+[`PROOF.md`](PROOF.md) is a self-contained write-up. It follows a variant of this
+proof, formalized in `MinWidthReLU/Direct.lean`, in which the pairs of points in
+step 4 come from an explicit formula instead of the right inverse `Q_u`.
+`Solution.lean` does not depend on this variant.
+
 ## Layout
 
 - `Challenge.lean`: the statements and definitions, without proofs.
 - `Solution.lean`: the same statements, proved.
 - `MinWidthReLU/`: the proof development.
-- `PROOF.md`: the side proof in mathematical language.
+- `PROOF.md`: the proof in mathematical language.
 - `comparator.json`, `scripts/`: configuration and scripts for the checks below.
 - `formalization.yaml`: provenance metadata.
 

@@ -6,9 +6,9 @@ public import MinWidthReLU.BorsukUlam.Main
 @[expose] public section
 
 /-!
-# The Borsuk-Ulam obstruction (Proposition 2.2)
+# The Borsuk-Ulam obstruction
 
-`IsAntipodal U f` is condition (3) of the paper: on the unit sphere,
+`IsAntipodal U f` is the antipodal condition: on the unit sphere,
 `f(u) = f(-u)` and `im Df_u + im Df_(-u) = ℝ^m`. A right inverse of
 `(v,w) ↦ Df_u v - Df_(-u) w` gives pairs of points near `(u,-u)` along which the
 difference of `f` is close to a prescribed small vector. By Borsuk-Ulam, no
@@ -21,7 +21,7 @@ open Matrix
 
 variable {n m : ℕ}
 
-/-- Condition (3) of the paper, for a `C^1` function on an open neighborhood `U`
+/-- The antipodal condition, for a `C^1` function on an open neighborhood `U`
 of the unit sphere. -/
 structure IsAntipodal (U : Set (Fin n → ℝ)) (f : (Fin n → ℝ) → Fin m → ℝ) : Prop where
   isOpen : IsOpen U
@@ -444,7 +444,7 @@ theorem IsPairing.not_injective_lift {k : ℕ} (hk : n = k + 1) {f : (Fin n → 
         rw [h9] at h5
         nlinarith
 
-/-- **Proposition 2.2 of the paper.** If `f` satisfies the antipodal condition on
+/-- **The obstruction.** If `f` satisfies the antipodal condition on
 the unit sphere and `K` is a compact neighborhood of the sphere in the domain of
 `f`, then no continuous function near `f` on `K` has an injective lift to
 `ℝ^(n+m-1)`. -/
