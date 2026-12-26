@@ -41,9 +41,9 @@ with `C=2`. [Standalone note (PDF)](notes/width-thresholds.pdf) · [LaTeX source
 **Lower bound.** In every dimension `d ≥ 192`, the antipodal coincidence
 and framed level-set arguments together give
 
-$$
-m(d)\ \ge\ \max\!\left\{R(d)+1,\ 2\left\lfloor\log_3(d/64)\right\rfloor+3\right\}.
-$$
+```math
+m(d) \ge \max\left\lbrace R(d)+1,\; 2\left\lfloor\log_{3}(d/64)\right\rfloor+3 \right\rbrace.
+```
 
 Here `R(d)=max(ρ(d),ρ(d+1))` is the Hurwitz–Radon cutoff. It is two for
 `d ≡ 1,2 (mod 4)`. At `d=257` the framed argument already gives full width
