@@ -44,6 +44,16 @@ structure IsPairing (f : (Fin n → ℝ) → Fin m → ℝ) (K : Set (Fin n → 
   ne : ∀ p ∈ params n m, a p ≠ a (-p)
   close : ∀ p ∈ params n m, ‖f (a p) - f (a (-p)) - c • p.2‖ ≤ c / 2
 
+/-- A family of coincident pairs parametrized by a sphere in arbitrary input
+space. Its sphere dimension determines how many additional heights can be ruled out. -/
+structure FiberPairing {X : Type*} [TopologicalSpace X] (f : X → Fin m → ℝ) (K : Set X)
+    (a : (Fin n → ℝ) × (Fin m → ℝ) → X) (c : ℝ) : Prop where
+  cont_pair : ContinuousOn a (params n m)
+  mem : ∀ p ∈ params n m, a p ∈ K
+  pos : 0 < c
+  ne : ∀ p ∈ params n m, a p ≠ a (-p)
+  close : ∀ p ∈ params n m, ‖f (a p) - f (a (-p)) - c • p.2‖ ≤ c / 2
+
 theorem neg_mem_unitSphere {ι : Type*} [Fintype ι] {x : ι → ℝ} (hx : x ∈ unitSphere ι) :
     -x ∈ unitSphere ι := by
   have : ∑ i, x i ^ 2 = 1 := hx
@@ -260,11 +270,11 @@ theorem IsAntipodal.exists_pairing {U K : Set (Fin n → ℝ)} {f : (Fin n → �
     refine (norm_sub_le _ _).trans ?_
     linarith
 
-/-- No function near `f` on `K` has an injective lift to `ℝ^(n+m-1)`. -/
-theorem IsPairing.not_injective_lift {k : ℕ} (hk : n = k + 1) {f : (Fin n → ℝ) → Fin m → ℝ}
-    {a : (Fin n → ℝ) × (Fin m → ℝ) → Fin n → ℝ} {c : ℝ} {K : Set (Fin n → ℝ)}
-    (T : IsPairing f K a c)
-    {g : (Fin n → ℝ) → Fin m → ℝ} {h : (Fin n → ℝ) → Fin k → ℝ}
+/-- An antipodal family on a sphere of dimension k rules out k additional heights. -/
+theorem FiberPairing.not_injective_lift {X : Type*} [TopologicalSpace X] {k : ℕ} (hk : n = k + 1) {f : X → Fin m → ℝ}
+    {a : (Fin n → ℝ) × (Fin m → ℝ) → X} {c : ℝ} {K : Set X}
+    (T : FiberPairing f K a c)
+    {g : X → Fin m → ℝ} {h : X → Fin k → ℝ}
     (hg : ContinuousOn g K) (hh : ContinuousOn h K)
     (hinj : ∀ x ∈ K, ∀ y ∈ K, g x = g y → h x = h y → x = y)
     (hclose : ∀ x ∈ K, ‖g x - f x‖ ≤ c / 8) : False := by
@@ -443,6 +453,17 @@ theorem IsPairing.not_injective_lift {k : ℕ} (hk : n = k + 1) {f : (Fin n → 
         have h12 := mul_pos h6 hzpos
         rw [h9] at h5
         nlinarith
+
+/-- No function near `f` on `K` has an injective lift to `ℝ^(n+m-1)`. -/
+theorem IsPairing.not_injective_lift {k : ℕ} (hk : n = k + 1) {f : (Fin n → ℝ) → Fin m → ℝ}
+    {a : (Fin n → ℝ) × (Fin m → ℝ) → Fin n → ℝ} {c : ℝ} {K : Set (Fin n → ℝ)}
+    (T : IsPairing f K a c)
+    {g : (Fin n → ℝ) → Fin m → ℝ} {h : (Fin n → ℝ) → Fin k → ℝ}
+    (hg : ContinuousOn g K) (hh : ContinuousOn h K)
+    (hinj : ∀ x ∈ K, ∀ y ∈ K, g x = g y → h x = h y → x = y)
+    (hclose : ∀ x ∈ K, ‖g x - f x‖ ≤ c / 8) : False := by
+  exact FiberPairing.not_injective_lift hk
+    ⟨T.cont_pair, T.mem, T.pos, T.ne, T.close⟩ hg hh hinj hclose
 
 /-- **The obstruction.** If `f` satisfies the antipodal condition on
 the unit sphere and `K` is a compact neighborhood of the sphere in the domain of

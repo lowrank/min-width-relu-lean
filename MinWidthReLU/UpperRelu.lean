@@ -291,19 +291,23 @@ theorem norm_le_of_coord {k : ℕ} {v : E k} {a : ℝ} (ha : 0 ≤ a) (h : ∀ i
         have : (k : ℝ) ≤ (k + 1) ^ 2 := by nlinarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
         rw [mul_pow]; exact mul_le_mul_of_nonneg_right this (sq_nonneg a)
 
+/-- Extend a continuous Euclidean-valued target from a compact set coordinatewise. -/
+theorem exists_continuous_extension {K : Set (E n)} (hK : IsCompact K)
+    {f : E n → E m} (hf : ContinuousOn f K) :
+    ∃ f' : E n → E m, Continuous f' ∧ ∀ x ∈ K, f' x = f x := by
+  let f1 : C(K, Fin m → ℝ) := ⟨fun x => WithLp.ofLp (f x), (PiLp.continuous_ofLp 2 _).comp
+    (continuousOn_iff_continuous_domRestrict.mp hf)⟩
+  obtain ⟨F, hF⟩ := ContinuousMap.exists_restrict_eq hK.isClosed f1
+  refine ⟨fun x => WithLp.toLp 2 (F x), (PiLp.continuous_toLp 2 _).comp F.continuous,
+    fun x hx => ?_⟩
+  have := congrArg (fun G : C(K, Fin m → ℝ) => G ⟨x, hx⟩) hF
+  exact congrArg (WithLp.toLp 2) this
+
 /-- ReLU networks of width `n + m` are universal (Hanin-Sellke). -/
 theorem isUniversalWidth_relu (hn : 1 ≤ n) : IsUniversalWidth relu n m (n + m) := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   intro K hK f hf ε hε
-  -- extend `f` to the whole space
-  obtain ⟨f', hf', hff⟩ : ∃ f' : E n → E m, Continuous f' ∧ ∀ x ∈ K, f' x = f x := by
-    let f1 : C(K, Fin m → ℝ) := ⟨fun x => WithLp.ofLp (f x), (PiLp.continuous_ofLp 2 _).comp
-      (continuousOn_iff_continuous_domRestrict.mp hf)⟩
-    obtain ⟨F, hF⟩ := ContinuousMap.exists_restrict_eq hK.isClosed f1
-    refine ⟨fun x => WithLp.toLp 2 (F x), (PiLp.continuous_toLp 2 _).comp F.continuous,
-      fun x hx => ?_⟩
-    have := congrArg (fun G : C(K, Fin m → ℝ) => G ⟨x, hx⟩) hF
-    exact congrArg (WithLp.toLp 2) this
+  obtain ⟨f', hf', hff⟩ := exists_continuous_extension hK hf
   obtain ⟨r, hr0, hr⟩ := hK.isBounded.subset_closedBall_lt 0 0
   set ε' : ℝ := ε / (8 * (m + 1)) with hε'
   have hε'0 : 0 < ε' := by positivity

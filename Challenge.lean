@@ -1,8 +1,9 @@
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import MinWidthReLU.PeriodicData
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.ENat.Lattice
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import Mathlib.Order.LiminfLimsup
 
 @[expose] public section
 
@@ -10,13 +11,11 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 # Minimal width for uniform approximation by ReLU networks
 
 Statement of Theorem 1.1 of Y. Zhong and J. Zhou, *Minimal width for uniform
-approximation by ReLU networks via antipodal coincidences*.
+approximation by ReLU networks via antipodal coincidences*, and the independently
+specified threshold bounds from *The first output dimension that saves a ReLU neuron*.
 -/
 
 namespace MinWidthReLU
-
-/-- `ℝ^n` with the Euclidean norm. -/
-abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 /-- `σ` applied to every coordinate. -/
 noncomputable def coordwise (σ : ℝ → ℝ) {k : ℕ} (x : E k) : E k :=
@@ -77,6 +76,90 @@ theorem minWidth_relu (n m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hR : m ≤ R n)
 theorem minWidth_leakyRelu (n m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hR : m ≤ R n)
     (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) :
     minWidth (leakyRelu a) n m = ((n + m : ℕ) : ℕ∞) := by
+  sorry
+
+/-! ## The first width saving -/
+
+/-- First positive output dimension where the ReLU width is strictly below
+the input dimension plus the output dimension. The empty infimum is infinity. -/
+noncomputable def firstSaving (d : ℕ) : ℕ∞ :=
+  ⨅ (r : ℕ) (_ : 0 < r ∧ minWidth relu d r < ((d + r : ℕ) : ℕ∞)), (r : ℕ∞)
+
+/-- Uniform approximation of one prescribed state on one compact set. -/
+def NetworkApproxOn {d q : ℕ} (w : ℕ) (K : Set (E d)) (f : E d → E q) : Prop :=
+  ∀ ε > 0, ∃ F : E d → E q, IsNetwork relu w F ∧ ∀ x ∈ K, ‖F x - f x‖ < ε
+
+theorem dyadic_le_firstSaving {k : ℕ} (hk : 2 ≤ k) :
+    ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k) ∧
+    ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k - 1) := by
+  sorry
+
+theorem ambientProjectionDensity_of_universal {w d r : ℕ} (hd : d ≤ w) (hr : r ≤ w)
+    (hu : IsUniversalWidth relu d r w) : AmbientProjectionDensity d r w := by
+  sorry
+
+theorem uniform_full_width_of_periodic (topology : PeriodicObstructions)
+    {d s r : ℕ} (hs : 1 ≤ s) (hd : 64 * 3^s ≤ d) (hr : 1 ≤ r) (hR : r ≤ 2*s+2) :
+    minWidth relu d r = ((d+r : ℕ) : ℕ∞) := by
+  sorry
+
+theorem logarithmic_le_firstSaving (topology : PeriodicObstructions)
+    {d : ℕ} (hd : 192 ≤ d) :
+    ((2 * Nat.log 3 (d / 64) + 3 : ℕ) : ℕ∞) ≤ firstSaving d := by
+  sorry
+
+theorem firstSaving_log_liminf (topology : PeriodicObstructions) :
+    ENNReal.ofReal (2 / Real.logb 2 3) ≤
+      Filter.liminf (fun d : ℕ => ENNReal.ofReal ((firstSaving d).toNat / Real.logb 2 d))
+        Filter.atTop := by
+  sorry
+
+theorem minWidth_general_position (d r : ℕ) :
+    minWidth relu d r ≤ ((max (2*d+1) r + 1 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem firstSaving_le_add_three {d : ℕ} (hd : 2 ≤ d) :
+    firstSaving d ≤ ((d+3 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem networkApproxOn_embedding {d q : ℕ} {b : ℝ} (hb : 0 < b)
+    {e : E d → E q} (he : ContDiff ℝ 1 e) (hi : Set.InjOn e (Metric.closedBall 0 b))
+    (hd : ∀ x ∈ Metric.closedBall 0 b, Function.Injective (fderiv ℝ e x)) :
+    NetworkApproxOn (q+1) (Metric.closedBall 0 b) e := by
+  sorry
+
+theorem firstSaving_le_add_two_of_projected {d : ℕ} (hd : 2 ≤ d) {hpq : d+1 ≤ 2*d}
+    (geom : SmoothProjectedLifts d (d+1) (2*d) hpq) :
+    firstSaving d ≤ ((d+2 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem above_power_firstSaving {k : ℕ} (hk : 2 ≤ k)
+    (geom : ∀ d : ℕ, (d = 5 ∨ 8 ≤ d) →
+      ∃ hpq, SmoothProjectedLifts d (d+1) (2*d) hpq) :
+    firstSaving (2^k+1) ≤ ((2^k+3 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem block_firstSaving (geom : RetractionBlockApproximations)
+    {ℓ s d : ℕ} (hs : 1 ≤ s) (hℓ : 3*s ≤ ℓ)
+    (hlo : 2^(ℓ+1)-2*s-s ≤ d) (hhi : d ≤ 2^(ℓ+1)-2*s) :
+    firstSaving d ≤ ((2^(ℓ+1)-2*s-s+2 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem near_power_real_firstSaving (geom : RetractionBlockApproximations)
+    {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ b : ℕ, firstSaving (2^k-⌊a*k⌋₊) ≤ b ∧
+      (b:ℝ) + min (a/2) (1-a) * k ≤ ((2^k-⌊a*k⌋₊ : ℕ):ℝ) + 6 := by
+  sorry
+
+theorem firstSaving_le_iff_saved {d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r) :
+    firstSaving d ≤ r ↔ minWidth relu d r < ((d+r : ℕ) : ℕ∞) := by
+  sorry
+
+theorem combined_threshold_lower (topology : PeriodicObstructions) {d : ℕ} (hd : 192 ≤ d) :
+    ((max (R d + 1) (2 * Nat.log 3 (d/64) + 3) : ℕ) : ℕ∞) ≤ firstSaving d := by
+  sorry
+
+theorem radon_cutoff_one_two {d : ℕ} (h : d % 4 = 1 ∨ d % 4 = 2) : R d = 2 := by
   sorry
 
 end MinWidthReLU

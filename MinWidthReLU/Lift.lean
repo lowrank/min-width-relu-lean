@@ -79,8 +79,8 @@ theorem injLimit_coordwise {σ : ℝ → ℝ} (hσ : Continuous σ) (hm : Monoto
       key _ ?_⟩
     exact (hm.add_strictAnti (strictAnti_mul_left (by linarith))).injective
 
-theorem injLimit_affine {w : ℕ} (T : E w →ᵃ[ℝ] E w) : InjLimit T := by
-  refine .of_add_smul T.continuous_of_finiteDimensional fun ε hε => ?_
+theorem exists_affine_perturbation {w : ℕ} (T : E w →ᵃ[ℝ] E w) (ε : ℝ) (hε : 0 < ε) :
+    ∃ s : ℝ, |s| < ε ∧ Function.Injective fun x => T x + s • x := by
   have hfin : {μ : ℝ | Module.End.HasEigenvalue T.linear μ}.Finite :=
     Module.End.finite_hasEigenvalue _
   obtain ⟨μ, hμ, hμ'⟩ := ((Set.Ioo_infinite (show -ε < 0 by linarith)).sdiff hfin).nonempty
@@ -95,17 +95,8 @@ theorem injLimit_affine {w : ℕ} (T : E w →ᵃ[ℝ] E w) : InjLimit T := by
   have h3 : T x - T y - μ • (x - y) = (T x + -μ • x) - (T y + -μ • y) := by module
   exact sub_eq_zero.mp (by rw [h3, h2, sub_self])
 
-/-- The first `k` coordinates. -/
-def proj {k w : ℕ} (h : k ≤ w) : E w →ₗ[ℝ] E k where
-  toFun x := WithLp.toLp 2 fun i => x (Fin.castLE h i)
-  map_add' x y := by ext i; simp
-  map_smul' c x := by ext i; simp
-
-/-- Extension by zero. -/
-def pad (k w : ℕ) : E k →ₗ[ℝ] E w where
-  toFun x := WithLp.toLp 2 fun i => if h : (i : ℕ) < k then x ⟨i, h⟩ else 0
-  map_add' x y := by ext i; by_cases h : (i : ℕ) < k <;> simp [h]
-  map_smul' c x := by ext i; by_cases h : (i : ℕ) < k <;> simp [h]
+theorem injLimit_affine {w : ℕ} (T : E w →ᵃ[ℝ] E w) : InjLimit T :=
+  .of_add_smul T.continuous_of_finiteDimensional (exists_affine_perturbation T)
 
 theorem proj_apply {k w : ℕ} (h : k ≤ w) (x : E w) (i : Fin k) :
     proj h x i = x (Fin.castLE h i) := rfl

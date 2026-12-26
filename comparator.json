@@ -4,7 +4,22 @@
   "theorem_names": [
     "MinWidthReLU.minWidth_lower_bound",
     "MinWidthReLU.minWidth_relu",
-    "MinWidthReLU.minWidth_leakyRelu"
+    "MinWidthReLU.minWidth_leakyRelu",
+    "MinWidthReLU.dyadic_le_firstSaving",
+    "MinWidthReLU.ambientProjectionDensity_of_universal",
+    "MinWidthReLU.uniform_full_width_of_periodic",
+    "MinWidthReLU.logarithmic_le_firstSaving",
+    "MinWidthReLU.firstSaving_log_liminf",
+    "MinWidthReLU.minWidth_general_position",
+    "MinWidthReLU.firstSaving_le_add_three",
+    "MinWidthReLU.networkApproxOn_embedding",
+    "MinWidthReLU.firstSaving_le_add_two_of_projected",
+    "MinWidthReLU.above_power_firstSaving",
+    "MinWidthReLU.block_firstSaving",
+    "MinWidthReLU.near_power_real_firstSaving",
+    "MinWidthReLU.firstSaving_le_iff_saved",
+    "MinWidthReLU.combined_threshold_lower",
+    "MinWidthReLU.radon_cutoff_one_two"
   ],
   "definition_names": [],
   "permitted_axioms": [

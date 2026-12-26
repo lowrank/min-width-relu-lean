@@ -5,10 +5,13 @@ public import MinWidthReLU
 @[expose] public section
 
 /-!
-# Proof of Theorem 1.1
+# Proofs of Theorem 1.1 and the threshold bounds
 
 The statements agree with those in `Challenge.lean`. The definitions come from
-`MinWidthReLU.Defs`.
+`MinWidthReLU.Defs`. The declared threshold theorems are re-exported from
+`Threshold`, `LogLower`, `GeneralPositionUpper`, `EmbeddedApproximation`,
+`ThresholdBounds`, `ThresholdLiminf`, `ThresholdComparison`, and `SmoothNetworkLift`
+through the public import above.
 -/
 
 namespace MinWidthReLU
