@@ -9,7 +9,8 @@ public import MinWidthReLU
 
 The statements agree with those in `Challenge.lean`. The definitions come from
 `MinWidthReLU.Defs`. The declared threshold theorems are re-exported from
-`Threshold`, `LogLower`, `GeneralPositionUpper`, `ThresholdBounds`, and `ThresholdLiminf`
+`Threshold`, `LogLower`, `GeneralPositionUpper`, `EmbeddedApproximation`,
+`ThresholdBounds`, and `ThresholdLiminf`
 through the public import above.
 -/
 

@@ -10,7 +10,7 @@ project:
     and rho is the Radon-Hurwitz number. For ReLU and leaky ReLU the minimal
     width is exactly n + m whenever 1 <= m <= R(n). The development is
     self-contained over Mathlib and includes proofs of the Borsuk-Ulam theorem,
-    the Radon-Hurwitz construction and the Hanin-Sellke upper bound. Ten further
+    the Radon-Hurwitz construction and the Hanin-Sellke upper bound. Eleven further
     Palomar statements concern the first output dimension giving a width saving.
   authors:
     - "Yimin Zhong"
@@ -69,8 +69,8 @@ status:
     (0,1). For the threshold, the dyadic lower bound and m(d) <= d+3 are
     proved from the network definition. The uniform logarithmic lower bound
     requires periodic homotopy data and geometric obstruction implications.
-    The smaller upper bounds require projected embeddings with network
-    approximations. The growth of m(2^k+1) remains open.
+    The smaller upper bounds require the existence of smooth projected lifts.
+    Their approximation by networks is proved in Lean. The growth of m(2^k+1) remains open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -118,7 +118,7 @@ review:
   reviewers: []
   notes: >-
     The project runs a Lake build and a Palomar comparator check on GitHub Actions.
-    The comparator lists thirteen theorem targets and five definitions. No
+    The comparator lists fourteen theorem targets with all challenge definitions fixed. No
     independent mathematical review of the correspondence is claimed.
 
 alignment:
@@ -153,12 +153,16 @@ alignment:
       lean: ["MinWidthReLU.minWidth_general_position", "MinWidthReLU.firstSaving_le_add_three"]
       module: "MinWidthReLU.GeneralPositionUpper"
       status: "proved"
+    - source: "Threshold note, Lemma 3.2, network approximation of an embedding"
+      lean: "MinWidthReLU.networkApproxOn_embedding"
+      module: "MinWidthReLU.EmbeddedApproximation"
+      status: "proved"
     - source: "Threshold note, Section 3, upper bounds for d+2 and 2^k+1"
       lean: ["MinWidthReLU.firstSaving_le_add_two_of_projected", "MinWidthReLU.above_power_firstSaving"]
       module: "MinWidthReLU.ThresholdBounds"
       status: "conditional"
-      note: "ProjectedApproximation specifies a projected embedding and its uniform approximation by networks."
-    - source: "Threshold note, Theorem 3.2, retraction block and real-parameter bound"
+      note: "SmoothProjectedLifts specifies only geometric input. Realization of each embedding by a network is proved."
+    - source: "Threshold note, Theorem 3.3, retraction block and real-parameter bound"
       lean: ["MinWidthReLU.block_firstSaving", "MinWidthReLU.near_power_real_firstSaving"]
       module: "MinWidthReLU.ThresholdBounds"
       status: "conditional"

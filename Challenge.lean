@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.GroupTheory.OrderOfElement
@@ -140,21 +141,25 @@ def proj {k w : ℕ} (h : k ≤ w) : E w →ₗ[ℝ] E k where
   map_add' x y := by ext i; simp
   map_smul' c x := by ext i; simp
 
-/-- A compact image of an embedding whose first coordinates approximate the target.
-The last clause is the uniform network approximation of the embedding itself.
-For smooth cube embeddings this latter input comes from Hwang's theorem. -/
-def ProjectedApproximation (d p q : ℕ) (hpq : p ≤ q) : Prop :=
-  ∀ (K : Set (E d)), IsCompact K → ∀ (f : E d → E p), ContinuousOn f K →
-    ∀ ε > 0, ∃ S : Set (E q), IsCompact S ∧ ∃ e : K ≃ₜ S,
-      (∀ x : K, ‖proj hpq (e x) - f x‖ < ε) ∧
-      ∀ η > 0, ∃ F : E d → E q, IsNetwork relu (q+1) F ∧ ∀ x : K, ‖F x - e x‖ < η
+/-- Uniform approximation of one prescribed state on one compact set. -/
+def NetworkApproxOn {d q : ℕ} (w : ℕ) (K : Set (E d)) (f : E d → E q) : Prop :=
+  ∀ ε > 0, ∃ F : E d → E q, IsNetwork relu w F ∧ ∀ x ∈ K, ‖F x - f x‖ < ε
+
+/-- The geometry alone: first-coordinate projections of C¹ embeddings of
+balls approximate all continuous targets. Each embedding is specified by
+injectivity and injectivity of its derivative on the ball. -/
+def SmoothProjectedLifts (d p q : ℕ) (hpq : p ≤ q) : Prop :=
+  ∀ b : ℝ, 0 < b → ∀ f : E d → E p, Continuous f → ∀ ε > 0,
+    ∃ e : E d → E q, ContDiff ℝ 1 e ∧ Set.InjOn e (Metric.closedBall 0 b) ∧
+      (∀ x ∈ Metric.closedBall 0 b, Function.Injective (fderiv ℝ e x)) ∧
+      ∀ x ∈ Metric.closedBall 0 b, ‖proj hpq (e x) - f x‖ < ε
 
 /-- The projected approximations in the retraction theorem, on precisely the
 dimension blocks used in the estimate below powers of two. -/
 def RetractionBlockApproximations : Prop :=
   ∀ (ℓ s d : ℕ), 1 ≤ s → 3*s ≤ ℓ →
     let N := 2^(ℓ+1)-2*s
-    N-s ≤ d → d ≤ N → ∃ hpq, ProjectedApproximation d (N-s+1) (d+N-s) hpq
+    N-s ≤ d → d ≤ N → ∃ hpq, SmoothProjectedLifts d (N-s+1) (d+N-s) hpq
 
 theorem dyadic_le_firstSaving {k : ℕ} (hk : 2 ≤ k) :
     ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k) ∧
@@ -185,14 +190,20 @@ theorem firstSaving_le_add_three {d : ℕ} (hd : 2 ≤ d) :
     firstSaving d ≤ ((d+3 : ℕ) : ℕ∞) := by
   sorry
 
-theorem firstSaving_le_add_two_of_projected {d : ℕ} (hd : 2 ≤ d)
-    (geom : ProjectedApproximation d (d+1) (2*d) (by omega)) :
+theorem networkApproxOn_embedding {d q : ℕ} {b : ℝ} (hb : 0 < b)
+    {e : E d → E q} (he : ContDiff ℝ 1 e) (hi : Set.InjOn e (Metric.closedBall 0 b))
+    (hd : ∀ x ∈ Metric.closedBall 0 b, Function.Injective (fderiv ℝ e x)) :
+    NetworkApproxOn (q+1) (Metric.closedBall 0 b) e := by
+  sorry
+
+theorem firstSaving_le_add_two_of_projected {d : ℕ} (hd : 2 ≤ d) {hpq : d+1 ≤ 2*d}
+    (geom : SmoothProjectedLifts d (d+1) (2*d) hpq) :
     firstSaving d ≤ ((d+2 : ℕ) : ℕ∞) := by
   sorry
 
 theorem above_power_firstSaving {k : ℕ} (hk : 2 ≤ k)
     (geom : ∀ d : ℕ, (d = 5 ∨ 8 ≤ d) →
-      ∃ hpq, ProjectedApproximation d (d+1) (2*d) hpq) :
+      ∃ hpq, SmoothProjectedLifts d (d+1) (2*d) hpq) :
     firstSaving (2^k+1) ≤ ((2^k+3 : ℕ) : ℕ∞) := by
   sorry
 

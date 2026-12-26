@@ -11,18 +11,13 @@
     "MinWidthReLU.firstSaving_log_liminf",
     "MinWidthReLU.minWidth_general_position",
     "MinWidthReLU.firstSaving_le_add_three",
+    "MinWidthReLU.networkApproxOn_embedding",
     "MinWidthReLU.firstSaving_le_add_two_of_projected",
     "MinWidthReLU.above_power_firstSaving",
     "MinWidthReLU.block_firstSaving",
     "MinWidthReLU.near_power_real_firstSaving"
   ],
-  "definition_names": [
-    "MinWidthReLU.firstSaving",
-    "MinWidthReLU.doubleSuspensions",
-    "MinWidthReLU.proj",
-    "MinWidthReLU.ProjectedApproximation",
-    "MinWidthReLU.RetractionBlockApproximations"
-  ],
+  "definition_names": [],
   "permitted_axioms": [
     "propext",
     "Quot.sound",

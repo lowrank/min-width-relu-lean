@@ -22,7 +22,7 @@ theorem IsNetwork.comp {σ : ℝ → ℝ} {d q p w : ℕ} {F : E d → E q} {G :
 
 /-- A compact image of an embedding whose first coordinates approximate the target.
 The last clause is the uniform network approximation of the embedding itself.
-For smooth cube embeddings this latter input comes from Hwang's theorem. -/
+For smooth embeddings of a ball this follows from `networkApproxOn_embedding`. -/
 def ProjectedApproximation (d p q : ℕ) (hpq : p ≤ q) : Prop :=
   ∀ (K : Set (E d)), IsCompact K → ∀ (f : E d → E p), ContinuousOn f K →
     ∀ ε > 0, ∃ S : Set (E q), IsCompact S ∧ ∃ e : K ≃ₜ S,

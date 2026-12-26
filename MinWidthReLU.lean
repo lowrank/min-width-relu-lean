@@ -25,5 +25,6 @@ public import MinWidthReLU.Orientation
 public import MinWidthReLU.WidthBounds
 public import MinWidthReLU.WidthRatios
 public import MinWidthReLU.GeneralPositionUpper
+public import MinWidthReLU.EmbeddedApproximation
 public import MinWidthReLU.ThresholdBounds
 public import MinWidthReLU.ThresholdLiminf

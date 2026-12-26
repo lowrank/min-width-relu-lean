@@ -1,6 +1,7 @@
 module
 
 public import MinWidthReLU.WidthBounds
+public import MinWidthReLU.EmbeddedApproximation
 
 @[expose] public section
 
@@ -11,7 +12,7 @@ dimension blocks used in the estimate below powers of two. -/
 def RetractionBlockApproximations : Prop :=
   ∀ (ℓ s d : ℕ), 1 ≤ s → 3*s ≤ ℓ →
     let N := 2^(ℓ+1)-2*s
-    N-s ≤ d → d ≤ N → ∃ hpq, ProjectedApproximation d (N-s+1) (d+N-s) hpq
+    N-s ≤ d → d ≤ N → ∃ hpq, SmoothProjectedLifts d (N-s+1) (d+N-s) hpq
 
 /-- Apply the retraction input at any dimension of the full block. -/
 theorem block_firstSaving (geom : RetractionBlockApproximations)
@@ -20,18 +21,18 @@ theorem block_firstSaving (geom : RetractionBlockApproximations)
     firstSaving d ≤ ((2^(ℓ+1)-2*s-s+2 : ℕ) : ℕ∞) := by
   obtain ⟨hpq,h⟩ := geom ℓ s d hs hℓ hlo hhi
   have hN := Nat.lt_two_pow_self (n := ℓ+1)
-  exact interval_firstSaving (by omega) hpq h
+  exact interval_firstSaving (by omega) hpq h.projected
 
 /-- At output d+2 the projected approximation at d+1 outputs saves one neuron. -/
-theorem firstSaving_le_add_two_of_projected {d : ℕ} (hd : 2 ≤ d)
-    (geom : ProjectedApproximation d (d+1) (2*d) (by omega)) :
+theorem firstSaving_le_add_two_of_projected {d : ℕ} (hd : 2 ≤ d) {hpq : d+1 ≤ 2*d}
+    (geom : SmoothProjectedLifts d (d+1) (2*d) hpq) :
     firstSaving d ≤ ((d+2 : ℕ) : ℕ∞) :=
-  firstSaving_le_of_projected (by omega) (by omega) geom
+  firstSaving_le_of_projected (by omega) (by omega) geom.projected
 
 /-- Apply the exceptional-dimension theorem for projected approximations to 2^k+1. -/
 theorem above_power_firstSaving {k : ℕ} (hk : 2 ≤ k)
     (geom : ∀ d : ℕ, (d = 5 ∨ 8 ≤ d) →
-      ∃ hpq, ProjectedApproximation d (d+1) (2*d) hpq) :
+      ∃ hpq, SmoothProjectedLifts d (d+1) (2*d) hpq) :
     firstSaving (2^k+1) ≤ ((2^k+3 : ℕ) : ℕ∞) := by
   have hdim : 2^k+1 = 5 ∨ 8 ≤ 2^k+1 := by
     rcases eq_or_lt_of_le hk with rfl | hk'
@@ -64,7 +65,8 @@ theorem near_power_real_firstSaving (geom : RetractionBlockApproximations)
     have h := geom (k-1) s d hs hsk
     dsimp only at h
     rw [hk'] at h
-    exact h hd₁ hd₂)
+    obtain ⟨hpq,lifts⟩ := h hd₁ hd₂
+    exact ⟨hpq,lifts.projected⟩)
   refine ⟨b,hb,?_⟩
   have hlift : (min (t:ℝ) (2*((k:ℝ)-t))) - 10 ≤ 2*((2:ℝ)^k-t-b) := by exact_mod_cast hs
   have hkt : t ≤ 2^k := by have := Nat.lt_two_pow_self (n := k); omega

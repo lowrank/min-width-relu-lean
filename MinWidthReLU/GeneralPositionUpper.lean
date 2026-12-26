@@ -10,11 +10,11 @@ namespace MinWidthReLU
 open Set Metric
 
 /-- Uniform approximation of one prescribed state on one compact set. -/
-private def ApproxOn {d q : ℕ} (w : ℕ) (K : Set (E d)) (f : E d → E q) : Prop :=
+def NetworkApproxOn {d q : ℕ} (w : ℕ) (K : Set (E d)) (f : E d → E q) : Prop :=
   ∀ ε > 0, ∃ F : E d → E q, IsNetwork relu w F ∧ ∀ x ∈ K, ‖F x - f x‖ < ε
 
 private theorem approx_linear_comp {d q p w : ℕ} {K : Set (E d)} {f : E d → E q}
-    (hf : ApproxOn w K f) (T : E q →ₗ[ℝ] E p) : ApproxOn w K (T ∘ f) := by
+    (hf : NetworkApproxOn w K f) (T : E q →ₗ[ℝ] E p) : NetworkApproxOn w K (T ∘ f) := by
   intro ε hε
   let L := T.toContinuousLinearMap
   have hL : 0 < ‖L‖ + 1 := by positivity
@@ -26,8 +26,8 @@ private theorem approx_linear_comp {d q p w : ℕ} {K : Set (E d)} {f : E d → 
   have h := (lt_div_iff₀ hL).mp (herr x hx)
   nlinarith [norm_nonneg (F x - f x)]
 
-private theorem approx_linear {d q : ℕ} {K : Set (E d)} (hK : IsCompact K)
-    (A : E d →L[ℝ] E q) : ApproxOn (q+1) K A := by
+theorem networkApproxOn_linear {d q : ℕ} {K : Set (E d)} (hK : IsCompact K)
+    (A : E d →L[ℝ] E q) : NetworkApproxOn (q+1) K A := by
   obtain ⟨c,hc⟩ := exists_coord_bound (hK.image A.continuous)
   let T : E d →ᵃ[ℝ] E q := affOf fun i =>
     (coordA i).comp A.toLinearMap.toAffineMap + AffineMap.const ℝ _ c
@@ -48,13 +48,13 @@ private def replaceCoord {q : ℕ} (i : Fin q) : E (q+1) →ₗ[ℝ] E q where
   map_smul' c x := by ext; rfl
 
 /-- One extra neuron changes a single coordinate of a state that embeds K. -/
-private theorem approx_replace {d q : ℕ} {K : Set (E d)} (hK : IsCompact K)
-    {f g : E d → E q} (hf : Continuous f) (hi : Function.Injective f)
+theorem networkApproxOn_replace {d q : ℕ} {K : Set (E d)} (hK : IsCompact K)
+    {f g : E d → E q} (hf : Continuous f) (hi : InjOn f K)
     (hg : Continuous g) (i : Fin q) (hfg : ∀ x j, j ≠ i → g x j = f x j)
-    (hnet : ApproxOn (q+1) K f) : ApproxOn (q+1) K g := by
+    (hnet : NetworkApproxOn (q+1) K f) : NetworkApproxOn (q+1) K g := by
   let : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let e := ((hf.comp continuous_subtype_val).isClosedEmbedding
-    (hi.comp (Subtype.val_injective : Function.Injective (Subtype.val : K → E d)))).toIsEmbedding.toHomeomorph
+    (fun x y h ↦ Subtype.ext (hi x.property y.property h))).toIsEmbedding.toHomeomorph
   let u (x : E d) : E (q+1) :=
     WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (fun j => f x j) (g x i))
   have hfirst (x : E d) (j : Fin q) : u x j.castSucc = f x j :=
@@ -70,7 +70,7 @@ private theorem approx_replace {d q : ℕ} {K : Set (E d)} (hK : IsCompact K)
       exact (PiLp.continuous_apply 2 _ i).comp hg
     · simp only [Fin.snoc_castSucc]
       exact (PiLp.continuous_apply 2 _ l).comp hf
-  have happ : ApproxOn (q+1) K u := by
+  have happ : NetworkApproxOn (q+1) K u := by
     intro ε hε
     apply approximate_extra_output (hpq := le_rfl) (by have := i.isLt; omega : 1 ≤ q) hu.continuousOn _ ε hε
     intro δ hδ
@@ -114,7 +114,7 @@ theorem universal_general_position {d q : ℕ} (hq : 2*d < q) :
     (show 0 < ε / (4*(b+1)) by positivity)
   let S (j : ℕ) (x : E d) := v j x + A x
   have hS (j : ℕ) : Continuous (S j) := (hv j).continuous.add A.continuous
-  have approx (j : ℕ) (hj : j ≤ q) : ApproxOn (q+1) K (S j) := by
+  have approx (j : ℕ) (hj : j ≤ q) : NetworkApproxOn (q+1) K (S j) := by
     induction j with
     | zero =>
       have hz : S 0 = A := by
@@ -122,10 +122,10 @@ theorem universal_general_position {d q : ℕ} (hq : 2*d < q) :
         change (if i.val < 0 then g x i else 0) + A x i = _
         simp
       rw [hz]
-      exact approx_linear hK A
+      exact networkApproxOn_linear hK A
     | succ j ih =>
       let i : Fin q := ⟨j,by omega⟩
-      apply approx_replace hK (hS j) (hinj j) (hS (j+1)) i _ (ih (by omega))
+      apply networkApproxOn_replace hK (hS j) (hinj j).injOn (hS (j+1)) i _ (ih (by omega))
       intro x l h
       have hlj : l.val ≠ j := fun e => h (Fin.ext e)
       change (if l.val < j+1 then g x l else 0) + _ = (if l.val < j then g x l else 0) + _
@@ -158,7 +158,7 @@ theorem minWidth_general_position (d r : ℕ) :
   have hr : r ≤ q := le_max_right _ _
   apply minWidth_le
   intro K hK f hf
-  have hu : ApproxOn (q+1) K ((pad r q) ∘ f) :=
+  have hu : NetworkApproxOn (q+1) K ((pad r q) ∘ f) :=
     universal_general_position (show 2*d < q from (Nat.lt_succ_self _).trans_le (le_max_left _ _))
       K hK _ ((pad r q).continuous_of_finiteDimensional.comp_continuousOn hf)
   have he : (proj hr) ∘ ((pad r q) ∘ f) = f := funext fun x => proj_pad hr (f x)

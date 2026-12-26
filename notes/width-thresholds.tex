@@ -128,11 +128,29 @@ Each slope map is smooth on an open subset of $\R^{2d}$. Its image has Hausdorff
 On $K$ the linear map $S_0=A$ is represented by one hidden layer. Translate its coordinates into the positive half-line before applying ReLU, and subtract the translation in the readout. Suppose a width-$(q+1)$ network can approximate $S_j$ on $K$ to any accuracy. The passage to $S_{j+1}$ in \eqref{eq:states} changes only coordinate $j+1$. Since $S_j|_K$ is a homeomorphism onto its compact image, the new coordinate is a continuous scalar function of $S_j(x)$. Extend this function to $\R^q$ and approximate it on the image by a scalar max--min string, keeping the $q$ state coordinates. An affine readout replaces coordinate $j+1$ by the computed value. The string is continuous, so its composition with a sufficiently accurate network for $S_j$ gives the desired approximation to $S_{j+1}$. Finally $S_q(x)=g(x)+Ax$. Taking $A$ sufficiently small and retaining the first $r$ coordinates proves \eqref{eq:hwang}.
 \end{proof}
 
+\begin{lemma}\label{lem:embed-network}
+Let $B$ be a closed ball in $\R^d$ and let $e$ be a $C^1$ map into $\R^q$ on a neighborhood of $B$. Suppose $e$ is injective on $B$ and $De(x)$ is injective for every $x\in B$. Then width-$(q+1)$ ReLU networks approximate $e$ uniformly on $B$.
+\end{lemma}
+\begin{proof}
+Translate the ball to the origin and write $B=\overline B(0,b)$, $b>0$. There is $c>0$ such that
+\begin{equation}\label{eq:secant-lower}
+ \|e(x)-e(y)\|\ge c\|x-y\|\qquad (x,y\in B).
+\end{equation}
+To see this, consider a sequence of distinct pairs for which the ratio tends to zero. By compactness there is a limiting pair. Its two points have the same image, so both equal some $z\in B$. The segment between the two points of each pair stays in $B$. Continuity of $De$ and integration along the segment give
+$e(x)-e(y)=De(z)(x-y)+o(\|x-y\|)$ as $(x,y)\to(z,z)$. Since $De(z)$ is bounded below on the unit sphere, this is a contradiction.
+
+For $0<t\le1$ set $e_t(x)=(e(tx)-e(0))/t$, and put $e_0(x)=De(0)x$. By \eqref{eq:secant-lower} and injectivity of $De(0)$, the same lower bound holds for all $e_t$, after decreasing $c$ if needed. Their derivatives are $De_t(x)=De(tx)$. Uniform continuity of $De$ on $B$ gives a finite partition of $[0,1]$ such that for any consecutive $s<t$,
+\[
+  \sup_{x\in B}\|De_t(x)-De_s(x)\|<c/2 .
+\]
+Thus $e_t-e_s$ is $(c/2)$-Lipschitz on $B$. Every intermediate map $e_s+P_j(e_t-e_s)$ has secant slopes bounded below by $c/2$, since $P_j$ is an orthogonal coordinate projection. It therefore embeds $B$. Starting at the linear map $e_0$, apply the coordinate update from Proposition~\ref{prop:general-position} to each successive pair of intermediate maps. After the last step add $e(0)$ by an affine readout. This approximates $e$ to any prescribed accuracy.
+\end{proof}
+
 Write $\pi_p$ for projection onto the first $p$ coordinates. Let $\we(d,p)$ be the least $q\ge\max\{d,p\}$ for which projections $\pi_p e$ of smooth embeddings $e:[0,1]^d\to\R^q$ approximate every $p$-output target uniformly. We use
 \begin{equation}\label{eq:transfer}
  \we(d,p+1)\le w(d,p+1)\le \we(d,p)+1 .
 \end{equation}
-For the first inequality use Hwang's lifting bound \cite[Corollary 4.6]{Hwang}. For the second, approximate the first $p$ coordinates by $\pi_p e$. The last target $u$ defines the continuous function $u\circ e^{-1}$ on the compact image. Approximate it by a max--min string as in Lemma~\ref{lem:output}, retaining all $q$ coordinates of that image. A width-$(q+1)$ network approximates $e$ itself \cite[Lemmas 4.1 and 4.3]{Hwang}. Uniform continuity of the fixed string on a neighborhood of the image allows substitution of this network. Thus a geometric saving at $p$ outputs gives a network saving at $p+1$.
+For the first inequality use Hwang's lifting bound \cite[Corollary 4.6]{Hwang}. For the second, approximate the first $p$ coordinates by $\pi_p e$. The last target $u$ defines the continuous function $u\circ e^{-1}$ on the compact image. Approximate it by a max--min string as in Lemma~\ref{lem:output}, retaining all $q$ coordinates of that image. Lemma~\ref{lem:embed-network} gives the width-$(q+1)$ approximation of the embedding itself (see also \cite[Lemmas 4.1 and 4.3]{Hwang}). We may use a ball containing the compact input set, since the target extends continuously to that ball. Uniform continuity of the fixed string on a neighborhood of the image allows substitution of this network. Thus a geometric saving at $p$ outputs gives a network saving at $p+1$.
 
 \begin{theorem}\label{thm:interval}
 Let $s\ge1$, $\ell\ge3s$, and $N=2^{\ell+1}-2s$. For $N-s\le d\le N$,
@@ -230,7 +248,7 @@ The Palomar challenge in the accompanying Lean 4.35 development uses the network
 
 For Theorem~\ref{thm:log}, the challenge specifies the groups, orders, suspension maps and the two geometric implications used in Lemma~\ref{lem:framed}. Given these inputs, Lean proves full width throughout the stated output range, the explicit bound \eqref{eq:log}, and the liminf in \eqref{eq:slope}. The homotopy groups and their geometric interpretation are supplied by the written argument.
 
-For Theorem~\ref{thm:interval} the challenge specifies the projected embeddings on the indicated dimension blocks and their approximation by networks. From these hypotheses it verifies the extra scalar output, \eqref{eq:interval}'s threshold bound, and \eqref{eq:near} with the displayed constant. The same transfer yields $m(d)\le d+2$ in \eqref{eq:general} and $m(2^k+1)\le2^k+3$ from the corresponding projected embeddings. The construction of these sharper embeddings remains outside Lean. The repository also contains the algebraic parts of Proposition~\ref{prop:half}.
+For Theorem~\ref{thm:interval} the challenge specifies the projected embeddings on the indicated dimension blocks. The hypothesis concerns only $C^1$ maps, injectivity and their derivatives. Lean proves the network realization in Lemma~\ref{lem:embed-network} from these conditions. It then verifies the extra scalar output, \eqref{eq:interval}'s threshold bound, and \eqref{eq:near} with the displayed constant. The same transfer yields $m(d)\le d+2$ in \eqref{eq:general} and $m(2^k+1)\le2^k+3$ from the corresponding projected embeddings. The construction of these sharper embeddings remains outside Lean. The repository also contains the algebraic parts of Proposition~\ref{prop:half}.
 
 \begin{thebibliography}{99}\small
 \bibitem{Akh} P. M. Akhmet'ev, \href{https://doi.org/10.1070/RM2000v055n03ABEH000290}{Embedding of compacta, stable homotopy groups of spheres, and singularity theory}, Russian Math. Surveys 55 (2000), 405--462.
