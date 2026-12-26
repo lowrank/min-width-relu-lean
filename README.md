@@ -29,27 +29,54 @@ lake build
 The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports eighteen `sorry`
 warnings, all from `Challenge.lean`, which only states the theorems.
 
-## The first width saving
+## Progress on the first-saving conjecture
 
-Let `m(d)` be the first positive output dimension `r` for which `W_ReLU(d,r) < d+r`.
-The conjecture asks whether the lower limit of `m(d)/log₂(d)` is finite and at
-least two. It proposes `d = 2^k+1` as a sequence on which one can save a neuron
-by `Ck+O(1)` outputs. The standalone note states the conjecture, proves the
-current bounds and gives an equivalent embedding problem for the finite upper
-side. [Research note (PDF)](notes/width-thresholds.pdf) · [LaTeX source](notes/width-thresholds.tex)
+Let `m(d)` be the first output dimension `r` for which ReLU networks of arbitrary
+depth can approximate every continuous map from the input cube to `ℝʳ` with
+width at most `d+r−1`. A saving at one output dimension persists at every larger
+output dimension. The conjecture asks whether the lower limit of `m(d)/log₂ d`
+is finite and at least two. Its proposed upper bound is `m(2ᵏ+1) ≤ Ck+B`, possibly
+with `C=2`. [Standalone note (PDF)](notes/width-thresholds.pdf) · [LaTeX source](notes/width-thresholds.tex)
 
-For every integer `s ≥ 1`, the note proves full width through `2s+2` outputs when
-`d ≥ 64·3^s`. Thus `m(d) ≥ 2⌊log₃(d/64)⌋+3` for `d ≥ 192`, with lower
-asymptotic coefficient `2/log₂(3)`. Hwang's bound gives `m(d) ≤ d+3` for every
-`d ≥ 2`. The note improves this to `m(2^k+1) ≤ 2^k+3` for `k ≥ 2`. Below powers
-of two, at `d = 2^k − ⌊ak⌋` for fixed `0 < a < 1`, it gives
-`m(d) ≤ d − min(a/2,1−a) k + 6` for all sufficiently large `k`.
-Whether `m(2^k+1) = O(k)` remains open.
+**Lower bound.** In every dimension `d ≥ 192`, the antipodal coincidence
+and framed level-set arguments together give
 
-For inputs congruent to 1 or 2 modulo 4 the antipodal cutoff is exactly two.
-At input dimension 257 the two lower bounds on the first saving are 3 and 5,
-respectively. In either residue class the second bound grows with the input
-dimension. The combined bound takes the larger of the two.
+$$
+m(d)\ \ge\ \max\!\left\{R(d)+1,\ 2\left\lfloor\log_3(d/64)\right\rfloor+3\right\}.
+$$
+
+Here `R(d)=max(ρ(d),ρ(d+1))` is the Hurwitz–Radon cutoff. It is two for
+`d ≡ 1,2 (mod 4)`. At `d=257` the framed argument already gives full width
+through four outputs. In all sufficiently large dimensions the lower
+asymptotic coefficient is at least `2/log₂3 ≈ 1.262`. The coefficient two
+is known along `2ᵏ−1` and `2ᵏ`. [Theorem 2.1 and the dyadic comparison](notes/width-thresholds.pdf#page=2)
+
+**Upper bounds.** Hwang's estimate gives `m(d) ≤ d+3`. For `d=2ᵏ+1` the
+projected-embedding argument gives `m(d) ≤ d+2` for `k ≥ 2`. Just below a
+power of two there is a larger saving. For fixed `0 < a < 1` and
+`dₖ=2ᵏ−⌊ak⌋`, one has `m(dₖ) ≤ dₖ−min(a/2,1−a)k+6` for all sufficiently
+large `k`. Both estimates for the first saving still have leading term
+`d`. [Theorem 3.3 and Corollary 3.4](notes/width-thresholds.pdf#page=9)
+
+**What remains open.** Even one sequence with `m(d)=O(log d)` would prove
+the finite upper side. Equation (3.10) reduces this to uniformly
+approximating every `p`-output target by the first `p` coordinates of an
+embedding into `ℝᵈ⁺ᵖ⁻¹` with `p=O(log d)` along that sequence. The lifting
+theorem used in the present proof requires `2p ≥ d+5`. The choice of input
+dimensions matters. At `d=2ᵏ−2`, `k ≥ 5`, one already has `m(d) ≥ d/2`.
+[Embedding criterion and the linear subsequence](notes/width-thresholds.pdf#page=10)
+
+### What Lean verifies
+
+The Palomar comparator checks 18 declarations. Three come from the original
+antipodal theorem and fifteen concern the threshold and its proof. The
+challenge states each target. `Solution.lean` publicly imports
+`MinWidthReLU.lean`, which exports the proofs listed below. The dyadic
+lower bound and `m(d) ≤ d+3` are unconditional in Lean. The uniform
+logarithmic lower bound takes periodic homotopy and framed-obstruction
+data as hypotheses. The sharper upper bounds take projected embeddings
+as hypotheses. The note gives the geometric arguments.
+[Challenge](Challenge.lean) · [Solution entry point](Solution.lean) · [Public imports](MinWidthReLU.lean)
 
 | Lean result | What the proof checks |
 |---|---|
