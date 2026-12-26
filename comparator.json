@@ -4,9 +4,25 @@
   "theorem_names": [
     "MinWidthReLU.minWidth_lower_bound",
     "MinWidthReLU.minWidth_relu",
-    "MinWidthReLU.minWidth_leakyRelu"
+    "MinWidthReLU.minWidth_leakyRelu",
+    "MinWidthReLU.dyadic_le_firstSaving",
+    "MinWidthReLU.uniform_full_width_of_periodic",
+    "MinWidthReLU.logarithmic_le_firstSaving",
+    "MinWidthReLU.firstSaving_log_liminf",
+    "MinWidthReLU.minWidth_general_position",
+    "MinWidthReLU.firstSaving_le_add_three",
+    "MinWidthReLU.firstSaving_le_add_two_of_projected",
+    "MinWidthReLU.above_power_firstSaving",
+    "MinWidthReLU.block_firstSaving",
+    "MinWidthReLU.near_power_real_firstSaving"
   ],
-  "definition_names": [],
+  "definition_names": [
+    "MinWidthReLU.firstSaving",
+    "MinWidthReLU.doubleSuspensions",
+    "MinWidthReLU.proj",
+    "MinWidthReLU.ProjectedApproximation",
+    "MinWidthReLU.RetractionBlockApproximations"
+  ],
   "permitted_axioms": [
     "propext",
     "Quot.sound",

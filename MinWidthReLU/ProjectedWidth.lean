@@ -29,18 +29,21 @@ def ProjectedApproximation (d p q : ℕ) (hpq : p ≤ q) : Prop :=
       (∀ x : K, ‖proj hpq (e x) - f x‖ < ε) ∧
       ∀ η > 0, ∃ F : E d → E q, IsNetwork relu (q+1) F ∧ ∀ x : K, ‖F x - e x‖ < η
 
-/-- Given the projected embedding and its approximation, the last output is any
-continuous scalar function on the image. The ReLU realization uses width q+1. -/
-theorem universal_of_projected {d p q : ℕ} {hpq : p ≤ q} (hq : 1 ≤ q)
-    (h : ProjectedApproximation d p q hpq) : IsUniversalWidth relu d (p+1) (q+1) := by
+/-- Recover one additional scalar output on a fixed compact set. The first
+coordinates of an approximable embedding supply the other outputs. -/
+theorem approximate_extra_output {d p q : ℕ} {hpq : p ≤ q} (hq : 1 ≤ q)
+    {K : Set (E d)} {f : E d → E (p+1)} (hf : ContinuousOn f K)
+    (h : ∀ δ > 0, ∃ S : Set (E q), IsCompact S ∧ ∃ e : K ≃ₜ S,
+      (∀ x : K, ‖proj hpq (e x) - proj (Nat.le_succ p) (f x)‖ < δ) ∧
+      ∀ η > 0, ∃ F : E d → E q, IsNetwork relu (q+1) F ∧ ∀ x : K, ‖F x - e x‖ < η)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ F : E d → E (p+1), IsNetwork relu (q+1) F ∧ ∀ x ∈ K, ‖F x - f x‖ < ε := by
   classical
   let : Nonempty (Fin q) := ⟨⟨0, hq⟩⟩
-  intro K hK f hf ε hε
   let δ : ℝ := ε / (16 * ((p : ℝ)+2))
   have hδ : 0 < δ := by dsimp [δ]; positivity
-  let P := proj (show p ≤ p+1 by omega)
-  obtain ⟨S,hS,e,he,hnet⟩ := h K hK (fun x => P (f x))
-    (P.continuous_of_finiteDimensional.comp_continuousOn hf) δ hδ
+  let P := proj (Nat.le_succ p)
+  obtain ⟨S,hS,e,he,hnet⟩ := h δ hδ
   let scalar : C(K, ℝ) := ⟨fun x => f x (Fin.natAdd p 0),
     ((EuclideanSpace.proj (Fin.natAdd p 0)).continuous.comp
       (continuousOn_iff_continuous_domRestrict.mp hf))⟩
@@ -97,5 +100,15 @@ theorem universal_of_projected {d p q : ℕ} {hpq : p ≤ q} (hq : 1 ≤ q)
   change dist (J (e y)) (f x) < ε/2 at herr
   change dist (J (F x)) (f x) < ε
   exact (dist_triangle _ (J (e y)) _).trans_lt (by linarith)
+
+set_option maxHeartbeats 800000 in
+/-- Projected embeddings which are approximable by networks of width q+1
+give universal approximation at that width for one additional output. -/
+theorem universal_of_projected {d p q : ℕ} {hpq : p ≤ q} (hq : 1 ≤ q)
+    (h : ProjectedApproximation d p q hpq) : IsUniversalWidth relu d (p+1) (q+1) := by
+  intro K hK f hf ε hε
+  exact approximate_extra_output (hpq := hpq) hq hf
+    (h K hK (fun x => proj (Nat.le_succ p) (f x))
+      ((proj (Nat.le_succ p)).continuous_of_finiteDimensional.comp_continuousOn hf)) ε hε
 
 end MinWidthReLU

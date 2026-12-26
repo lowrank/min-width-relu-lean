@@ -1,7 +1,10 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.ENat.Lattice
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Order.LiminfLimsup
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 @[expose] public section
@@ -10,7 +13,8 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 # Minimal width for uniform approximation by ReLU networks
 
 Statement of Theorem 1.1 of Y. Zhong and J. Zhou, *Minimal width for uniform
-approximation by ReLU networks via antipodal coincidences*.
+approximation by ReLU networks via antipodal coincidences*, and the independently
+specified threshold bounds from *The first output dimension that saves a ReLU neuron*.
 -/
 
 namespace MinWidthReLU
@@ -77,6 +81,131 @@ theorem minWidth_relu (n m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hR : m ≤ R n)
 theorem minWidth_leakyRelu (n m : ℕ) (hn : 2 ≤ n) (hm : 1 ≤ m) (hR : m ≤ R n)
     (a : ℝ) (ha₀ : 0 < a) (ha₁ : a < 1) :
     minWidth (leakyRelu a) n m = ((n + m : ℕ) : ℕ∞) := by
+  sorry
+
+/-! ## The first width saving -/
+
+/-- First positive output dimension where the ReLU width is strictly below
+the input dimension plus the output dimension. The empty infimum is infinity. -/
+noncomputable def firstSaving (d : ℕ) : ℕ∞ :=
+  ⨅ (r : ℕ) (_ : 0 < r ∧ minWidth relu d r < ((d + r : ℕ) : ℕ∞)), (r : ℕ∞)
+
+/-- Iteration of the double suspension on chosen generators, in additive notation. -/
+def doubleSuspensions {G : ℕ → Type*} [∀ j, AddCommGroup (G j)]
+    (T : (j : ℕ) → G j →+ G (j+1)) (x : G 0) : (j : ℕ) → G j
+  | 0 => x
+  | j+1 => T j (doubleSuspensions T x j)
+
+structure OddSuspensionData (d s : ℕ) where
+  G : ℕ → Type
+  [group : ∀ j, AddCommGroup (G j)]
+  susp : (j : ℕ) → G j →+ G (j+1)
+  x : (j : ℕ) → G j
+  step : ∀ j < s, susp j (x j) = 3 • x (j+1)
+  order : addOrderOf (x s) = 3^(s+1)
+  exponent : ∀ y : G s, (3^(s+1) : ℕ) • y = 0
+  framed : IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) →
+    ∃ y : G s, doubleSuspensions susp (x 0) s = (3^(s+1) : ℕ) • y
+
+/-- Data supplied in even input dimension by Gray's ordinary homotopy classes,
+Serre's injective single suspension, and the degree obstruction for the cofiber. -/
+structure EvenSuspensionData (d s : ℕ) where
+  G : ℕ → Type
+  [group : ∀ j, AddCommGroup (G j)]
+  H : Type
+  [targetGroup : AddCommGroup H]
+  susp : (j : ℕ) → G j →+ G (j+1)
+  x : (j : ℕ) → G j
+  step : ∀ j < s+1, susp j (x j) = 3 • x (j+1)
+  prevOrder : addOrderOf (x s) = 3^(s+1)
+  lastOrder : addOrderOf (x (s+1)) = 3^(s+1)
+  single : G s →+ H
+  injective : Function.Injective single
+  attaching : IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) →
+    doubleSuspensions susp (x 0) (s+1) = 0 → single (doubleSuspensions susp (x 0) s) = 0
+
+attribute [instance] OddSuspensionData.group EvenSuspensionData.group EvenSuspensionData.targetGroup
+
+/-- Geometric hypotheses still to be constructed in Lean, only in the
+two parity-specific index ranges where they are used. -/
+structure PeriodicObstructions : Prop where
+  odd : ∀ s i H, 1 ≤ s → padicValNat 3 i = s → s+1 ≤ H → H+2*s+2 ≤ i →
+    Nonempty (OddSuspensionData (2*H-1+4*i) s)
+  even : ∀ s i H, 1 ≤ s → padicValNat 3 i = s → 2*s+3 ≤ H → H+s+2 ≤ i →
+    Nonempty (EvenSuspensionData (2*H+4*i) s)
+
+/-- The first `k` coordinates. -/
+def proj {k w : ℕ} (h : k ≤ w) : E w →ₗ[ℝ] E k where
+  toFun x := WithLp.toLp 2 fun i => x (Fin.castLE h i)
+  map_add' x y := by ext i; simp
+  map_smul' c x := by ext i; simp
+
+/-- A compact image of an embedding whose first coordinates approximate the target.
+The last clause is the uniform network approximation of the embedding itself.
+For smooth cube embeddings this latter input comes from Hwang's theorem. -/
+def ProjectedApproximation (d p q : ℕ) (hpq : p ≤ q) : Prop :=
+  ∀ (K : Set (E d)), IsCompact K → ∀ (f : E d → E p), ContinuousOn f K →
+    ∀ ε > 0, ∃ S : Set (E q), IsCompact S ∧ ∃ e : K ≃ₜ S,
+      (∀ x : K, ‖proj hpq (e x) - f x‖ < ε) ∧
+      ∀ η > 0, ∃ F : E d → E q, IsNetwork relu (q+1) F ∧ ∀ x : K, ‖F x - e x‖ < η
+
+/-- The projected approximations in the retraction theorem, on precisely the
+dimension blocks used in the estimate below powers of two. -/
+def RetractionBlockApproximations : Prop :=
+  ∀ (ℓ s d : ℕ), 1 ≤ s → 3*s ≤ ℓ →
+    let N := 2^(ℓ+1)-2*s
+    N-s ≤ d → d ≤ N → ∃ hpq, ProjectedApproximation d (N-s+1) (d+N-s) hpq
+
+theorem dyadic_le_firstSaving {k : ℕ} (hk : 2 ≤ k) :
+    ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k) ∧
+    ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k - 1) := by
+  sorry
+
+theorem uniform_full_width_of_periodic (topology : PeriodicObstructions)
+    {d s r : ℕ} (hs : 1 ≤ s) (hd : 64 * 3^s ≤ d) (hr : 1 ≤ r) (hR : r ≤ 2*s+2) :
+    minWidth relu d r = ((d+r : ℕ) : ℕ∞) := by
+  sorry
+
+theorem logarithmic_le_firstSaving (topology : PeriodicObstructions)
+    {d : ℕ} (hd : 192 ≤ d) :
+    ((2 * Nat.log 3 (d / 64) + 3 : ℕ) : ℕ∞) ≤ firstSaving d := by
+  sorry
+
+theorem firstSaving_log_liminf (topology : PeriodicObstructions) :
+    ENNReal.ofReal (2 / Real.logb 2 3) ≤
+      Filter.liminf (fun d : ℕ => ENNReal.ofReal ((firstSaving d).toNat / Real.logb 2 d))
+        Filter.atTop := by
+  sorry
+
+theorem minWidth_general_position (d r : ℕ) :
+    minWidth relu d r ≤ ((max (2*d+1) r + 1 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem firstSaving_le_add_three {d : ℕ} (hd : 2 ≤ d) :
+    firstSaving d ≤ ((d+3 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem firstSaving_le_add_two_of_projected {d : ℕ} (hd : 2 ≤ d)
+    (geom : ProjectedApproximation d (d+1) (2*d) (by omega)) :
+    firstSaving d ≤ ((d+2 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem above_power_firstSaving {k : ℕ} (hk : 2 ≤ k)
+    (geom : ∀ d : ℕ, (d = 5 ∨ 8 ≤ d) →
+      ∃ hpq, ProjectedApproximation d (d+1) (2*d) hpq) :
+    firstSaving (2^k+1) ≤ ((2^k+3 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem block_firstSaving (geom : RetractionBlockApproximations)
+    {ℓ s d : ℕ} (hs : 1 ≤ s) (hℓ : 3*s ≤ ℓ)
+    (hlo : 2^(ℓ+1)-2*s-s ≤ d) (hhi : d ≤ 2^(ℓ+1)-2*s) :
+    firstSaving d ≤ ((2^(ℓ+1)-2*s-s+2 : ℕ) : ℕ∞) := by
+  sorry
+
+theorem near_power_real_firstSaving (geom : RetractionBlockApproximations)
+    {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ b : ℕ, firstSaving (2^k-⌊a*k⌋₊) ≤ b ∧
+      (b:ℝ) + min (a/2) (1-a) * k ≤ ((2^k-⌊a*k⌋₊ : ℕ):ℝ) + 6 := by
   sorry
 
 end MinWidthReLU

@@ -10,7 +10,8 @@ project:
     and rho is the Radon-Hurwitz number. For ReLU and leaky ReLU the minimal
     width is exactly n + m whenever 1 <= m <= R(n). The development is
     self-contained over Mathlib and includes proofs of the Borsuk-Ulam theorem,
-    the Radon-Hurwitz construction and the Hanin-Sellke upper bound.
+    the Radon-Hurwitz construction and the Hanin-Sellke upper bound. Ten further
+    Palomar statements concern the first output dimension giving a width saving.
   authors:
     - "Yimin Zhong"
   license: "Apache-2.0"
@@ -43,14 +44,33 @@ sources:
       Source of the upper bound n + m for ReLU. The formal proof uses the same
       idea of running maxima and minima of affine functions.
 
+  - title: "The first output dimension that saves a ReLU neuron"
+    type: "manuscript"
+    location: "notes/width-thresholds.tex, Sections 1–3"
+    relationship: "formalizes"
+    note: >-
+      Dyadic lower bounds and the general-position upper bound are unconditional.
+      The all-dimensional logarithmic and sharper geometric estimates have
+      explicit hypotheses in Lean.
+  - title: "Minimum width for deep, narrow MLP: A diffeomorphism approach"
+    authors: ["Geonho Hwang"]
+    id: "arXiv:2308.15873"
+    location: "Theorem 4.8"
+    type: "article"
+    relationship: "independently-proves"
+    note: "The formal proof uses simultaneous linear perturbation and coordinate updates."
+
 related_formalizations: []
 
 status:
   scope: >-
     All of Theorem 1.1: the lower bound for every continuous monotone
     activation, and equality for ReLU and for leaky ReLU with any slope in
-    (0,1). The other results of the manuscript (general coincidence pairs,
-    the bundle criterion, the limitations of the method and the conjecture) are not formalized.
+    (0,1). For the threshold, the dyadic lower bound and m(d) <= d+3 are
+    proved from the network definition. The uniform logarithmic lower bound
+    requires periodic homotopy data and geometric obstruction implications.
+    The smaller upper bounds require projected embeddings with network
+    approximations. The growth of m(2^k+1) remains open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -74,6 +94,11 @@ automation:
         Formalize Theorem 1.1 in Lean 4.35 in Palomar format, relying only on
         Borsuk-Ulam rather than advanced tools, with an economical replacement
         for the needed case of Phillips' theorem.
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.35.0, Mathlib, LaTeX, and GitHub Actions."
+      prompting_notes: "Formalize both threshold estimates and check them in Palomar format using CI."
   spend_usd: "not tracked"
   notes: >-
     The user supplied the manuscript and directed the scope. No independent
@@ -92,9 +117,9 @@ review:
   status: "self-assessed"
   reviewers: []
   notes: >-
-    Checked by the Lean kernel, an axiom audit of the three main theorems and
-    lake comparator. The correspondence of the statement with the manuscript was
-    checked by the AI agent only.
+    The project runs a Lake build and a Palomar comparator check on GitHub Actions.
+    The comparator lists thirteen theorem targets and five definitions. No
+    independent mathematical review of the correspondence is claimed.
 
 alignment:
   namespace: "MinWidthReLU"
@@ -114,5 +139,29 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For 1 <= m <= R(n) and any fixed slope 0 < a < 1."
+
+    - source: "Threshold note, Section 1, two dyadic sequences"
+      lean: "MinWidthReLU.dyadic_le_firstSaving"
+      module: "MinWidthReLU.Threshold"
+      status: "proved"
+      note: "Both bounds hold for k >= 2."
+    - source: "Threshold note, Theorem 2.1, full width, finite lower bound, and liminf"
+      lean: ["MinWidthReLU.uniform_full_width_of_periodic", "MinWidthReLU.logarithmic_le_firstSaving", "MinWidthReLU.firstSaving_log_liminf"]
+      status: "conditional"
+      note: "The formal statements require PeriodicObstructions, including the framed and labeled implications."
+    - source: "Threshold note, Proposition 3.1, Hwang bound and finiteness"
+      lean: ["MinWidthReLU.minWidth_general_position", "MinWidthReLU.firstSaving_le_add_three"]
+      module: "MinWidthReLU.GeneralPositionUpper"
+      status: "proved"
+    - source: "Threshold note, Section 3, upper bounds for d+2 and 2^k+1"
+      lean: ["MinWidthReLU.firstSaving_le_add_two_of_projected", "MinWidthReLU.above_power_firstSaving"]
+      module: "MinWidthReLU.ThresholdBounds"
+      status: "conditional"
+      note: "ProjectedApproximation specifies a projected embedding and its uniform approximation by networks."
+    - source: "Threshold note, Theorem 3.2, retraction block and real-parameter bound"
+      lean: ["MinWidthReLU.block_firstSaving", "MinWidthReLU.near_power_real_firstSaving"]
+      module: "MinWidthReLU.ThresholdBounds"
+      status: "conditional"
+      note: "RetractionBlockApproximations is required on the specified dimension blocks."
 
 acknowledgements: "Built on Lean 4 and Mathlib, from the Palomar project template."

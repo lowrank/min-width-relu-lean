@@ -28,7 +28,7 @@ Let $w(d,r)$ be the least hidden width for which fully connected ReLU networks o
 \begin{equation}\label{eq:threshold}
   m(d)=\min\{r\ge1:w(d,r)<d+r\}.
 \end{equation}
-The minimum exists since $w(d,r)\le\max\{2d+1,r\}+1$ \cite[Theorem 4.8]{Hwang}. We ask how long the equality $w(d,r)=d+r$ persists as the output dimension grows.
+Taking $r=d+3$ in Hwang's bound $w(d,r)\le\max\{2d+1,r\}+1$ gives $m(d)\le d+3$ \cite[Theorem 4.8]{Hwang}. We ask how long the equality $w(d,r)=d+r$ persists as the output dimension grows.
 
 The antipodal construction gives equality up to $R(d)=\max\{\rho(d),\rho(d+1)\}$, where $\rho$ is the Hurwitz--Radon number \cite{ZZ}. In particular, $m(2^k-1),m(2^k)\ge2k+1$ for $k\ge2$, whereas $R(2^k+1)=2$. Section~\ref{sec:log} gives a logarithmic lower bound valid in \emph{every} sufficiently large input dimension. Section~\ref{sec:upper} gives upper bounds near powers of two and exact widths for certain large output dimensions. Section~\ref{sec:half} reduces a possible limit $m(d)/d\to1/2$ on a subsequence to a question about integral first homology. The logarithmic upper bound $m(2^k+1)=O(k)$ and the set of subsequential limits of $m(d)/d$ remain open.
 
@@ -103,6 +103,31 @@ Lemma~\ref{lem:output} now gives every smaller output. Choosing $s=\lfloor\log_3
 
 \section{Where an output can be saved}\label{sec:upper}
 
+We first give a direct proof of the bound which guarantees the existence of $m(d)$. It also explains the role of the extra neuron in passing from embeddings to networks.
+
+\begin{proposition}[Hwang's upper bound]\label{prop:general-position}
+For every $d,r\ge1$,
+\begin{equation}\label{eq:hwang}
+ w(d,r)\le\max\{2d+1,r\}+1.
+\end{equation}
+In particular $m(d)\le d+3$ for $d\ge2$.
+\end{proposition}
+\begin{proof}
+Put $q=\max\{2d+1,r\}$, and fix a compact input set $K$. Extend the target continuously to $\R^d$, append zero coordinates and approximate it on $K$ by a smooth map $g:\R^d\to\R^q$. Let $P_j$ keep the first $j$ coordinates and set the rest to zero. We claim that an arbitrarily small linear map $A:\R^d\to\R^q$ makes every map
+\begin{equation}\label{eq:states}
+ S_j(x)=P_jg(x)+Ax,\qquad 0\le j\le q,
+\end{equation}
+injective.
+
+Choose the columns of $A$ in order. Suppose $G_j$ is $P_jg$ plus the columns already chosen. To choose column $i$, avoid the vectors
+\[
+ \frac{G_j(y)-G_j(x)}{x_i-y_i},\qquad x_i\ne y_i,\quad 0\le j\le q.
+\]
+Each slope map is smooth on an open subset of $\R^{2d}$. Its image has Hausdorff dimension at most $2d$, by covering the domain with countably many balls on which the map is Lipschitz. The finite union of these images has empty interior in $\R^q$. We can therefore choose a column of arbitrarily small norm outside this union. For a pair $x\ne y$, take the last coordinate $i$ where they differ. The choice of column $i$ separates the pair for every $j$, and the later columns add the same vector at $x$ and $y$. This proves the claim.
+
+On $K$ the linear map $S_0=A$ is represented by one hidden layer. Translate its coordinates into the positive half-line before applying ReLU, and subtract the translation in the readout. Suppose a width-$(q+1)$ network can approximate $S_j$ on $K$ to any accuracy. The passage to $S_{j+1}$ in \eqref{eq:states} changes only coordinate $j+1$. Since $S_j|_K$ is a homeomorphism onto its compact image, the new coordinate is a continuous scalar function of $S_j(x)$. Extend this function to $\R^q$ and approximate it on the image by a scalar max--min string, keeping the $q$ state coordinates. An affine readout replaces coordinate $j+1$ by the computed value. The string is continuous, so its composition with a sufficiently accurate network for $S_j$ gives the desired approximation to $S_{j+1}$. Finally $S_q(x)=g(x)+Ax$. Taking $A$ sufficiently small and retaining the first $r$ coordinates proves \eqref{eq:hwang}.
+\end{proof}
+
 Write $\pi_p$ for projection onto the first $p$ coordinates. Let $\we(d,p)$ be the least $q\ge\max\{d,p\}$ for which projections $\pi_p e$ of smooth embeddings $e:[0,1]^d\to\R^q$ approximate every $p$-output target uniformly. We use
 \begin{equation}\label{eq:transfer}
  \we(d,p+1)\le w(d,p+1)\le \we(d,p)+1 .
@@ -116,7 +141,7 @@ Let $s\ge1$, $\ell\ge3s$, and $N=2^{\ell+1}-2s$. For $N-s\le d\le N$,
 \end{equation}
 For fixed $0<a<1$ and $d_k=2^k-\lfloor ak\rfloor$, this implies
 \begin{equation}\label{eq:near}
- m(d_k)\le d_k-\min\{a/2,1-a\}\,k+O(1).
+ m(d_k)\le d_k-\min\{a/2,1-a\}\,k+6\qquad(k\text{ sufficiently large}).
 \end{equation}
 \end{theorem}
 \begin{proof}
@@ -129,7 +154,11 @@ Translate so that $g_d>0$. The map
 \]
 immerses $C\times S^1$ in $\R^{d+1}$, since the circle derivative is nonzero and perpendicular to the other derivatives. Iterate $N-d$ times. The orientation line of $C\times\T^{N-d}$ restricts to $\lambda$ on $C$. Akhmet'ev's retraction lemma classifies this line by a map to $\RP^{N-s-2}$ \cite[Lemma 3.1]{Akh}. The resulting odd map of the ordering cover to $S^{N-s-2}$ allows $N-s-1$ smooth heights to lift $F$ to an embedding \cite[Theorem 1]{MelLift}. Its dimension hypothesis is $2(d+N-s)\ge3(d+1)$, since $d\le N$ and $N\ge2s+3$. An empty double locus requires no separation. Restricting to the cube and applying \eqref{eq:transfer} proves \eqref{eq:interval}.
 
-For \eqref{eq:near} put $t=\lfloor ak\rfloor$ and $s=\min\{\lfloor t/2\rfloor,\lfloor(k-1)/3\rfloor\}$. Eventually $2s\le t\le3s$. Apply \eqref{eq:interval} with $\ell=k-1$. Then $d_k-m(d_k)\ge3s-t-2=\min\{t/2,k-t\}+O(1)$.
+For \eqref{eq:near} put $t=\lfloor ak\rfloor$ and $s=\min\{\lfloor t/2\rfloor,\lfloor(k-1)/3\rfloor\}$. Eventually $2s\le t\le3s$. Apply \eqref{eq:interval} with $\ell=k-1$. For $3\le t\le k-3$ the choice of $s$ gives
+\[
+ d_k-m(d_k)\ge3s-t-2\ge\min\{t/2,k-t\}-5.
+\]
+Indeed $3\lfloor t/2\rfloor\ge 3t/2-3/2$ and $3\lfloor(k-1)/3\rfloor\ge k-3$. Since $ak-1<t\le ak$, replacing $t$ by $ak$ in the minimum costs at most $1/2$. This proves \eqref{eq:near}.
 \end{proof}
 
 The same double-point construction gives a bound for every $d\ge8$, as well as $d=4,5,6$. The compressed hypersurface $C^{d-1}\to\R^d$ has $w_1(TC)^{d-1}=0$ for $d\notin\{1,3,7\}$ \cite[Lemma 9]{MelSphere}. Since $w_1(TC)=w_1(\lambda)$, Theorem~5 of the same paper makes $(F,0):S^d\to\R^{2d}$ uniformly approximable by embeddings. In particular,
@@ -197,7 +226,11 @@ There is also a constraint on the proposed logarithmic upper bound. The three di
 A bound $m(2^k+1)=O(k)$ would force a drop of order $2^k$ in one of three successive dimensions. Neither \eqref{eq:near} nor \eqref{eq:conditional} supplies such an upper bound.
 
 \section*{Formalization}
-The accompanying Lean 4.35 development uses the repository's definition of uniform approximation on compact sets. It proves Lemma~\ref{lem:output}'s extra-neuron construction, the Hurwitz--Radon threshold bound on both dyadic sequences, the selection of the indices in \eqref{eq:window}, the suspension arithmetic in \eqref{eq:gray}, the character-lifting criterion in \eqref{eq:torsion}, and the full interval of subsequential limits of the explicit exponent $b/d$. For \eqref{eq:transfer} it checks the extra output from a projected embedding once the embedding and its network approximation are supplied. The all-dimensional estimates \eqref{eq:log} and \eqref{eq:slope} in Lean take explicit hypotheses for the odd and even homotopy computations and the framed and labeled level-set implications. The antipodal-family obstruction for any sphere dimension is also checked. The geometric constructions used in \eqref{eq:interval}, \eqref{eq:exact}, and Proposition~\ref{prop:half} are inputs from the written argument. The repository README lists the theorem names and their hypotheses.
+The Palomar challenge in the accompanying Lean 4.35 development uses the network definition on arbitrary compact sets. Its unconditional threshold results are the two dyadic lower bounds in Section~1 and Proposition~\ref{prop:general-position}, including $m(d)\le d+3$. The latter proof constructs the common perturbation in \eqref{eq:states} and the network for each successive coordinate.
+
+For Theorem~\ref{thm:log}, the challenge specifies the groups, orders, suspension maps and the two geometric implications used in Lemma~\ref{lem:framed}. Given these inputs, Lean proves full width throughout the stated output range, the explicit bound \eqref{eq:log}, and the liminf in \eqref{eq:slope}. The homotopy groups and their geometric interpretation are supplied by the written argument.
+
+For Theorem~\ref{thm:interval} the challenge specifies the projected embeddings on the indicated dimension blocks and their approximation by networks. From these hypotheses it verifies the extra scalar output, \eqref{eq:interval}'s threshold bound, and \eqref{eq:near} with the displayed constant. The same transfer yields $m(d)\le d+2$ in \eqref{eq:general} and $m(2^k+1)\le2^k+3$ from the corresponding projected embeddings. The construction of these sharper embeddings remains outside Lean. The repository also contains the algebraic parts of Proposition~\ref{prop:half}.
 
 \begin{thebibliography}{99}\small
 \bibitem{Akh} P. M. Akhmet'ev, \href{https://doi.org/10.1070/RM2000v055n03ABEH000290}{Embedding of compacta, stable homotopy groups of spheres, and singularity theory}, Russian Math. Surveys 55 (2000), 405--462.
