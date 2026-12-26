@@ -145,7 +145,7 @@ alignment:
       module: "MinWidthReLU.Threshold"
       status: "proved"
       note: "Both bounds hold for k >= 2."
-    - source: "Threshold note, Sections 1 and 2, persistence and comparison with the antipodal range"
+    - source: "Threshold note, Lemma 1.2 and Theorem 2.1, persistence and comparison with the antipodal range"
       lean: ["MinWidthReLU.firstSaving_le_iff_saved", "MinWidthReLU.radon_cutoff_one_two", "MinWidthReLU.combined_threshold_lower"]
       module: "MinWidthReLU.ThresholdComparison"
       status: "mixed"
@@ -166,7 +166,7 @@ alignment:
       lean: "MinWidthReLU.networkApproxOn_embedding"
       module: "MinWidthReLU.EmbeddedApproximation"
       status: "proved"
-    - source: "Threshold note, Section 3, upper bounds for d+2 and 2^k+1"
+    - source: "Threshold note, Corollary 3.4, upper bounds for d+2 and 2^k+1"
       lean: ["MinWidthReLU.firstSaving_le_add_two_of_projected", "MinWidthReLU.above_power_firstSaving"]
       module: "MinWidthReLU.ThresholdBounds"
       status: "conditional"

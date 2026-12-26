@@ -32,8 +32,11 @@ warnings, all from `Challenge.lean`, which only states the theorems.
 ## The first width saving
 
 Let `m(d)` be the first positive output dimension `r` for which `W_ReLU(d,r) < d+r`.
-The [research note (PDF)](notes/width-thresholds.pdf) gives the written arguments and references.
-The [LaTeX source](notes/width-thresholds.tex) builds on its own.
+The conjecture asks whether the lower limit of `m(d)/log₂(d)` is finite and at
+least two. It proposes `d = 2^k+1` as a sequence on which one can save a neuron
+by `Ck+O(1)` outputs. The standalone note states the conjecture, proves the
+current bounds and gives an equivalent embedding problem for the finite upper
+side. [Research note (PDF)](notes/width-thresholds.pdf) · [LaTeX source](notes/width-thresholds.tex)
 
 For every integer `s ≥ 1`, the note proves full width through `2s+2` outputs when
 `d ≥ 64·3^s`. Thus `m(d) ≥ 2⌊log₃(d/64)⌋+3` for `d ≥ 192`, with lower
