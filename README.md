@@ -33,9 +33,7 @@ warnings, all from `Challenge.lean`, which only states the theorems.
 
 Let `m(d)` be the first positive output dimension `r` for which `W_ReLU(d,r) < d+r`.
 The [research note (PDF)](notes/width-thresholds.pdf) gives the written arguments and references.
-The [LaTeX source](notes/width-thresholds.tex) builds on its own. The
-[replacement conjecture subsection](notes/antipodal-conjecture.tex) uses the original
-antipodal manuscript's notation and labels.
+The [LaTeX source](notes/width-thresholds.tex) builds on its own.
 
 For every integer `s ≥ 1`, the note proves full width through `2s+2` outputs when
 `d ≥ 64·3^s`. Thus `m(d) ≥ 2⌊log₃(d/64)⌋+3` for `d ≥ 192`, with lower
