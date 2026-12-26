@@ -1,6 +1,8 @@
 module
 
+public import MinWidthReLU.PeriodicData
 public import MinWidthReLU.OutputExtension
+public import MinWidthReLU.SmoothNetworkLift
 
 @[expose] public section
 
@@ -50,12 +52,6 @@ theorem exists_periodicIndices {d s : ℕ} (_hs : 1 ≤ s) (hd : 64 * 3^s ≤ d)
   have hH : H+2*i = (d+1)/2 := by dsimp [H]; omega
   exact ⟨i,H,hv,hi.1,hi.2,hH,by change 2*L < H; omega,by omega,by omega⟩
 
-/-- Iteration of the double suspension on chosen generators, in additive notation. -/
-def doubleSuspensions {G : ℕ → Type*} [∀ j, AddCommGroup (G j)]
-    (T : (j : ℕ) → G j →+ G (j+1)) (x : G 0) : (j : ℕ) → G j
-  | 0 => x
-  | j+1 => T j (doubleSuspensions T x j)
-
 theorem doubleSuspensions_eq {G : ℕ → Type*} [∀ j, AddCommGroup (G j)]
     (T : (j : ℕ) → G j →+ G (j+1)) (x : (j : ℕ) → G j) {N : ℕ}
     (step : ∀ j < N, T j (x j) = 3 • x (j+1)) {j : ℕ} (hj : j ≤ N) :
@@ -99,62 +95,21 @@ theorem full_width_below_obstruction {d r R : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r)
   rw [show d+r-1+1 = d+r by omega] at hge
   exact le_antisymm (minWidth_le (isUniversalWidth_relu hd)) hge
 
-/-- Data supplied in odd input dimension by the periodic sphere computation and
-the framed-fiber obstruction. The last condition is the divisibility forced
-by a projection, after cancelling an odd-to-even suspension at the prime three. -/
-structure OddSuspensionData (d s : ℕ) where
-  G : ℕ → Type
-  [group : ∀ j, AddCommGroup (G j)]
-  susp : (j : ℕ) → G j →+ G (j+1)
-  x : (j : ℕ) → G j
-  step : ∀ j < s, susp j (x j) = 3 • x (j+1)
-  order : addOrderOf (x s) = 3^(s+1)
-  exponent : ∀ y : G s, (3^(s+1) : ℕ) • y = 0
-  framed : IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) →
-    ∃ y : G s, doubleSuspensions susp (x 0) s = (3^(s+1) : ℕ) • y
-
-/-- Data supplied in even input dimension by Gray's ordinary homotopy classes,
-Serre's injective single suspension, and the degree obstruction for the cofiber. -/
-structure EvenSuspensionData (d s : ℕ) where
-  G : ℕ → Type
-  [group : ∀ j, AddCommGroup (G j)]
-  H : Type
-  [targetGroup : AddCommGroup H]
-  susp : (j : ℕ) → G j →+ G (j+1)
-  x : (j : ℕ) → G j
-  step : ∀ j < s+1, susp j (x j) = 3 • x (j+1)
-  prevOrder : addOrderOf (x s) = 3^(s+1)
-  lastOrder : addOrderOf (x (s+1)) = 3^(s+1)
-  single : G s →+ H
-  injective : Function.Injective single
-  attaching : IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) →
-    doubleSuspensions susp (x 0) (s+1) = 0 → single (doubleSuspensions susp (x 0) s) = 0
-
-attribute [instance] OddSuspensionData.group EvenSuspensionData.group EvenSuspensionData.targetGroup
-
-theorem OddSuspensionData.obstruct {d s : ℕ} (D : OddSuspensionData d s) :
+theorem OddSuspensionData.obstruct {d s : ℕ} (D : OddSuspensionData d s) (hd : 1 ≤ d) :
     ¬ IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) := by
   intro h
-  obtain ⟨y, hy⟩ := D.framed h
+  obtain ⟨y, hy⟩ := D.framed (ambientProjectionDensity_of_universal (by omega) (by omega) h)
   rw [D.exponent, doubleSuspensions_eq _ _ D.step le_rfl] at hy
   have hdiv := addOrderOf_dvd_iff_nsmul_eq_zero.mpr hy
   rw [D.order] at hdiv
   have hp : 0 < (3:ℕ)^s := by positivity
   exact (Nat.not_dvd_of_pos_of_lt hp (show 3^s < 3^(s+1) by rw [pow_succ]; omega)) hdiv
 
-theorem EvenSuspensionData.obstruct {d s : ℕ} (D : EvenSuspensionData d s) :
+theorem EvenSuspensionData.obstruct {d s : ℕ} (D : EvenSuspensionData d s) (hd : 1 ≤ d) :
     ¬ IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) := by
   intro h
   obtain ⟨hn, hz⟩ := gray_tower_endpoints s D.susp D.x D.step D.prevOrder D.lastOrder
-  exact hn (D.injective ((D.attaching h hz).trans D.single.map_zero.symm))
-
-/-- Geometric hypotheses still to be constructed in Lean, only in the
-two parity-specific index ranges where they are used. -/
-structure PeriodicObstructions : Prop where
-  odd : ∀ s i H, 1 ≤ s → padicValNat 3 i = s → s+1 ≤ H → H+2*s+2 ≤ i →
-    Nonempty (OddSuspensionData (2*H-1+4*i) s)
-  even : ∀ s i H, 1 ≤ s → padicValNat 3 i = s → 2*s+3 ≤ H → H+s+2 ≤ i →
-    Nonempty (EvenSuspensionData (2*H+4*i) s)
+  exact hn (D.injective ((D.attaching (ambientProjectionDensity_of_universal (by omega) (by omega) h) hz).trans D.single.map_zero.symm))
 
 theorem uniform_full_width_of_periodic (topology : PeriodicObstructions)
     {d s r : ℕ} (hs : 1 ≤ s) (hd : 64 * 3^s ≤ d) (hr : 1 ≤ r) (hR : r ≤ 2*s+2) :
@@ -168,10 +123,10 @@ theorem uniform_full_width_of_periodic (topology : PeriodicObstructions)
   by_cases even : d % 2 = 0
   · rw [show d = 2*H+4*i by omega]
     obtain ⟨D⟩ := topology.even s i H hs h.valuation hleft (by omega)
-    exact D.obstruct
+    exact D.obstruct (by omega)
   · rw [show d = 2*H-1+4*i by omega]
     obtain ⟨D⟩ := topology.odd s i H hs h.valuation (by omega) hright
-    exact D.obstruct
+    exact D.obstruct (by omega)
 
 theorem logarithmic_le_firstSaving (topology : PeriodicObstructions)
     {d : ℕ} (hd : 192 ≤ d) :

@@ -19,6 +19,7 @@ public import MinWidthReLU.Phillips
 public import MinWidthReLU.PhillipsRoute
 public import MinWidthReLU.Threshold
 public import MinWidthReLU.OutputExtension
+public import MinWidthReLU.SmoothNetworkLift
 public import MinWidthReLU.LogLower
 public import MinWidthReLU.ProjectedWidth
 public import MinWidthReLU.Orientation
@@ -28,3 +29,4 @@ public import MinWidthReLU.GeneralPositionUpper
 public import MinWidthReLU.EmbeddedApproximation
 public import MinWidthReLU.ThresholdBounds
 public import MinWidthReLU.ThresholdLiminf
+public import MinWidthReLU.ThresholdComparison

@@ -7,13 +7,6 @@ public import MinWidthReLU.EmbeddedApproximation
 
 namespace MinWidthReLU
 
-/-- The projected approximations in the retraction theorem, on precisely the
-dimension blocks used in the estimate below powers of two. -/
-def RetractionBlockApproximations : Prop :=
-  ∀ (ℓ s d : ℕ), 1 ≤ s → 3*s ≤ ℓ →
-    let N := 2^(ℓ+1)-2*s
-    N-s ≤ d → d ≤ N → ∃ hpq, SmoothProjectedLifts d (N-s+1) (d+N-s) hpq
-
 /-- Apply the retraction input at any dimension of the full block. -/
 theorem block_firstSaving (geom : RetractionBlockApproximations)
     {ℓ s d : ℕ} (hs : 1 ≤ s) (hℓ : 3*s ≤ ℓ)

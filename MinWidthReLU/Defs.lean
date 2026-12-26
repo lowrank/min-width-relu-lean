@@ -1,6 +1,7 @@
 module
 
 public import Mathlib
+public import MinWidthReLU.ProjectionGeometry
 
 @[expose] public section
 
@@ -12,9 +13,6 @@ word with those in `Challenge.lean`.
 -/
 
 namespace MinWidthReLU
-
-/-- `ℝ^n` with the Euclidean norm. -/
-abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 /-- `σ` applied to every coordinate. -/
 noncomputable def coordwise (σ : ℝ → ℝ) {k : ℕ} (x : E k) : E k :=

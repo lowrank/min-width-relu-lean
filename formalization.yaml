@@ -10,7 +10,7 @@ project:
     and rho is the Radon-Hurwitz number. For ReLU and leaky ReLU the minimal
     width is exactly n + m whenever 1 <= m <= R(n). The development is
     self-contained over Mathlib and includes proofs of the Borsuk-Ulam theorem,
-    the Radon-Hurwitz construction and the Hanin-Sellke upper bound. Eleven further
+    the Radon-Hurwitz construction and the Hanin-Sellke upper bound. Fifteen further
     Palomar statements concern the first output dimension giving a width saving.
   authors:
     - "Yimin Zhong"
@@ -68,7 +68,7 @@ status:
     activation, and equality for ReLU and for leaky ReLU with any slope in
     (0,1). For the threshold, the dyadic lower bound and m(d) <= d+3 are
     proved from the network definition. The uniform logarithmic lower bound
-    requires periodic homotopy data and geometric obstruction implications.
+    requires periodic homotopy data and geometric obstruction implications for smooth ambient projections. The network-to-projection step is proved.
     The smaller upper bounds require the existence of smooth projected lifts.
     Their approximation by networks is proved in Lean. The growth of m(2^k+1) remains open.
   sorry_count: 0
@@ -118,7 +118,7 @@ review:
   reviewers: []
   notes: >-
     The project runs a Lake build and a Palomar comparator check on GitHub Actions.
-    The comparator lists fourteen theorem targets with all challenge definitions fixed. No
+    The comparator lists eighteen theorem targets with all challenge definitions fixed. No
     independent mathematical review of the correspondence is claimed.
 
 alignment:
@@ -145,6 +145,15 @@ alignment:
       module: "MinWidthReLU.Threshold"
       status: "proved"
       note: "Both bounds hold for k >= 2."
+    - source: "Threshold note, Sections 1 and 2, persistence and comparison with the antipodal range"
+      lean: ["MinWidthReLU.firstSaving_le_iff_saved", "MinWidthReLU.radon_cutoff_one_two", "MinWidthReLU.combined_threshold_lower"]
+      module: "MinWidthReLU.ThresholdComparison"
+      status: "mixed"
+      note: "Persistence and the residue calculation are unconditional. The combined bound uses the periodic inputs."
+    - source: "Threshold note, Lemma 2.2, network-to-projection step"
+      lean: "MinWidthReLU.ambientProjectionDensity_of_universal"
+      module: "MinWidthReLU.SmoothNetworkLift"
+      status: "proved"
     - source: "Threshold note, Theorem 2.1, full width, finite lower bound, and liminf"
       lean: ["MinWidthReLU.uniform_full_width_of_periodic", "MinWidthReLU.logarithmic_le_firstSaving", "MinWidthReLU.firstSaving_log_liminf"]
       status: "conditional"

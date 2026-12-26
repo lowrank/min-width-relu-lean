@@ -49,6 +49,12 @@ For integers $s\ge1$, $d\ge64\cdot 3^s$, and $1\le r\le2s+2$, one has $w(d,r)=d+
 \end{align}
 \end{theorem}
 
+The antipodal estimate and \eqref{eq:log} may be used together. For $d\ge192$ they give
+\begin{equation}\label{eq:combined}
+ m(d)\ge\max\left\{R(d)+1,\;2\lfloor\log_3(d/64)\rfloor+3\right\}.
+\end{equation}
+If $d\equiv1,2\pmod4$, the even member of $\{d,d+1\}$ has precisely one factor of two. Its Hurwitz--Radon number is two and that of the odd member is one. Thus $R(d)=2$ throughout these two residue classes. At $d=257$, for example, \eqref{eq:combined} gives $m(257)\ge5$, compared with $R(257)+1=3$. Along $d=2^k+1$ the second term grows with $k$. Along $d=2^k$ and $2^k-1$, the antipodal term already gives $2k+1$.
+
 We give the two ways in which a framed level set obstructs a width saving. Write $E$ for suspension. A framing identifies the normal bundle of a closed submanifold with a product. Collapsing the complement of a framed tube represents its Pontryagin--Thom class. Adding one constant normal coordinate suspends this class \cite[Section 8.2]{DK}.
 
 \begin{lemma}\label{lem:framed}
@@ -63,7 +69,11 @@ There is a second obstruction. Let $X$ be a connected finite pointed complex of 
 then width $d+r-1$ is insufficient.
 \end{lemma}
 \begin{proof}
-Represent $c$ by a closed framed level set in the interior of the cube. In its normal disk $B^R$ prescribe the first $r$ coordinates as the target and keep the other $R-r$ as auxiliary functions. Extend the functions from a slightly larger tube by a cutoff. A sufficiently accurate network approximation is itself approximated by a projection of an ambient diffeomorphism of $\R^{d+r-1}$ \cite{Hwang,ZZ}. Choosing a small regular value of the projected and auxiliary functions gives the original framed class. Indeed the straight-line homotopy misses that value on the boundary of each tube, where the original normal coordinate has unit norm.
+Represent $c$ by a closed framed level set in the interior of the cube. In its normal disk $B^R$ prescribe the first $r$ coordinates as the target and keep the other $R-r$ as auxiliary functions. Extend the functions from a slightly larger tube by a cutoff. A sufficiently accurate network approximation is itself approximated by a projection of an ambient diffeomorphism of $\R^{d+r-1}$ \cite{Hwang,ZZ}. To see this for ReLU, pad the hidden layers to the same width, perturb each square affine linear part to an invertible one, and replace each activation by
+\[
+     \sigma_t(u)=\tfrac12\bigl(u+\sqrt{u^2+t^2}\bigr)+tu,\qquad t>0 .
+\]
+Its derivative is positive, its limits at the two ends of the real line are $\pm\infty$, and $|\sigma_t(u)-u_+|\le t(|u|+1/2)$. The padded network now composes smooth changes of ambient coordinates. On the input compactum the approximation error tends to zero by uniform continuity at each of the finitely many layers. Choosing a small regular value of the projected and auxiliary functions gives the original framed class. Indeed the straight-line homotopy misses that value on the boundary of each tube, where the original normal coordinate has unit norm.
 
 In the input coordinates the level set has $r-1$ extra normal coordinates, so its collapse is $E^{r-1}c$. In the output coordinates it lies in the slice of codimension $r$ over the chosen value. A framing in that slice gives a class in $\pi_{d-1}(S^{R-1})$. To compare the framings, write the derivative in input coordinates as $(v,t)\mapsto(Dg\,v+At,Db\,v,t)$, where $g$ is the projection and $b$ comprises the auxiliary coordinates. Removing $At$ by a linear homotopy preserves surjectivity. The analogous removal in output coordinates splits off the $r$ normal coordinates of the slice. A reversal of orientation preserves the suspension image. This proves \eqref{eq:desusp}.
 
@@ -246,7 +256,7 @@ A bound $m(2^k+1)=O(k)$ would force a drop of order $2^k$ in one of three succes
 \section*{Formalization}
 The Palomar challenge in the accompanying Lean 4.35 development uses the network definition on arbitrary compact sets. Its unconditional threshold results are the two dyadic lower bounds in Section~1 and Proposition~\ref{prop:general-position}, including $m(d)\le d+3$. The latter proof constructs the common perturbation in \eqref{eq:states} and the network for each successive coordinate.
 
-For Theorem~\ref{thm:log}, the challenge specifies the groups, orders, suspension maps and the two geometric implications used in Lemma~\ref{lem:framed}. Given these inputs, Lean proves full width throughout the stated output range, the explicit bound \eqref{eq:log}, and the liminf in \eqref{eq:slope}. The homotopy groups and their geometric interpretation are supplied by the written argument.
+For Theorem~\ref{thm:log}, Lean proves the passage from a narrow network to the smooth ambient changes of coordinates in Lemma~\ref{lem:framed}. The challenge specifies the groups, orders, suspension maps and the two topological implications for projections of such changes of coordinates. Given these inputs, Lean proves full width throughout the stated output range, the explicit bound \eqref{eq:log}, the liminf in \eqref{eq:slope}, and its combination with the antipodal bound in \eqref{eq:combined}. The homotopy groups and their geometric interpretation are supplied by the written argument.
 
 For Theorem~\ref{thm:interval} the challenge specifies the projected embeddings on the indicated dimension blocks. The hypothesis concerns only $C^1$ maps, injectivity and their derivatives. Lean proves the network realization in Lemma~\ref{lem:embed-network} from these conditions. It then verifies the extra scalar output, \eqref{eq:interval}'s threshold bound, and \eqref{eq:near} with the displayed constant. The same transfer yields $m(d)\le d+2$ in \eqref{eq:general} and $m(2^k+1)\le2^k+3$ from the corresponding projected embeddings. The construction of these sharper embeddings remains outside Lean. The repository also contains the algebraic parts of Proposition~\ref{prop:half}.
 

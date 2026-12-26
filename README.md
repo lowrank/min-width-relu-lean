@@ -26,14 +26,16 @@ lake exe cache get
 lake build
 ```
 
-The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports fourteen `sorry`
+The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports eighteen `sorry`
 warnings, all from `Challenge.lean`, which only states the theorems.
 
 ## The first width saving
 
 Let `m(d)` be the first positive output dimension `r` for which `W_ReLU(d,r) < d+r`.
 The [research note (PDF)](notes/width-thresholds.pdf) gives the written arguments and references.
-The [LaTeX source](notes/width-thresholds.tex) builds on its own.
+The [LaTeX source](notes/width-thresholds.tex) builds on its own. The
+[replacement conjecture subsection](notes/antipodal-conjecture.tex) uses the original
+antipodal manuscript's notation and labels.
 
 For every integer `s ≥ 1`, the note proves full width through `2s+2` outputs when
 `d ≥ 64·3^s`. Thus `m(d) ≥ 2⌊log₃(d/64)⌋+3` for `d ≥ 192`, with lower
@@ -43,12 +45,19 @@ of two, at `d = 2^k − ⌊ak⌋` for fixed `0 < a < 1`, it gives
 `m(d) ≤ d − min(a/2,1−a) k + 6` for all sufficiently large `k`.
 Whether `m(2^k+1) = O(k)` remains open.
 
+For inputs congruent to 1 or 2 modulo 4 the antipodal cutoff is exactly two.
+At input dimension 257 the two lower bounds on the first saving are 3 and 5,
+respectively. In either residue class the second bound grows with the input
+dimension. The combined bound takes the larger of the two.
+
 | Lean result | What the proof checks |
 |---|---|
 | [`dyadic_le_firstSaving`](MinWidthReLU/Threshold.lean) | The unconditional bounds `m(2^k−1), m(2^k) ≥ 2k+1` for `k ≥ 2`, from the repository's Hurwitz–Radon theorem. |
 | [`minWidth_general_position` and `firstSaving_le_add_three`](MinWidthReLU/GeneralPositionUpper.lean) | Unconditional proof of Hwang's bound `W(d,r) ≤ max(2d+1,r)+1` and hence `m(d) ≤ d+3`. A small linear perturbation embeds all intermediate states and one extra neuron updates one coordinate. |
 | [`minWidth_add_output`](MinWidthReLU/OutputExtension.lean) | A ReLU network for one more output with one extra hidden neuron, uniformly on arbitrary compact input sets. |
-| [`logarithmic_le_firstSaving` and `logarithmic_slope`](MinWidthReLU/LogLower.lean) | From the explicit hypothesis `PeriodicObstructions`, the finite bound and every asymptotic coefficient below `2/log₂(3)`. [`firstSaving_log_liminf`](MinWidthReLU/ThresholdLiminf.lean) states the liminf itself, allowing the value infinity. Lean verifies the exact 3-adic indices, the order and suspension calculations from the tower data, and propagation to all smaller outputs. Constructing the towers in sphere homotopy and proving the framed and labeled level-set implications remain external. |
+| [`ambientProjectionDensity_of_universal`](MinWidthReLU/SmoothNetworkLift.lean) | End-to-end passage from width-limited ReLU approximation to projections of smooth bijections of the ambient Euclidean space with nonsingular derivative. |
+| [`firstSaving_le_iff_saved`, `radon_cutoff_one_two` and `combined_threshold_lower`](MinWidthReLU/ThresholdComparison.lean) | Savings persist at all larger output counts. The residue calculation is unconditional. Given the periodic inputs, the maximum of the antipodal and logarithmic lower bounds holds in every dimension at least 192. |
+| [`logarithmic_le_firstSaving` and `logarithmic_slope`](MinWidthReLU/LogLower.lean) | From the explicit hypothesis `PeriodicObstructions`, the finite bound and every asymptotic coefficient below `2/log₂(3)`. [`firstSaving_log_liminf`](MinWidthReLU/ThresholdLiminf.lean) states the liminf itself, allowing the value infinity. Lean verifies the exact 3-adic indices, the order and suspension calculations from the tower data, and propagation to all smaller outputs. The [topological inputs](MinWidthReLU/PeriodicData.lean) give sphere-homotopy data and the framed and labeled implications for projections of smooth ambient coordinate changes. |
 | [`universal_of_projected`](MinWidthReLU/ProjectedWidth.lean) | Given projected embeddings and network approximations to the embeddings themselves, one further output costs one neuron. |
 | [`networkApproxOn_embedding`](MinWidthReLU/EmbeddedApproximation.lean) | Every C¹ embedding of a closed ball into ℝᵠ is uniformly approximable on that ball by width q+1 networks. The proof uses scaled copies of the embedding and changes one coordinate at a time. |
 | [`above_power_firstSaving`, `block_firstSaving` and `near_power_real_firstSaving`](MinWidthReLU/ThresholdBounds.lean) | The `2^k+1` bound, the full retraction block, and the real-parameter estimate with additive constant six. The hypotheses specify only smooth projected lifts of continuous targets. Lean constructs all the networks. The double-point and lifting constructions are in the written note. |
@@ -121,7 +130,7 @@ near the zero section, and `f(u + su) = P([u], s, s ℓ_u)`.
 
 ## Layout
 
-- `Challenge.lean`: the statements and definitions, without proofs.
+- `Challenge.lean`: the independent statements. The challenge imports the fixed geometric definitions from [ProjectionGeometry](MinWidthReLU/ProjectionGeometry.lean) and the homotopy hypotheses from [PeriodicData](MinWidthReLU/PeriodicData.lean).
 - `Solution.lean`: the same statements, proved.
 - `MinWidthReLU/`: the proof development.
 - `PROOF.md`, `PHILLIPS.md`: the two proofs in mathematical language.
@@ -134,7 +143,7 @@ near the zero section, and `f(u + su) = P([u], s, s ℓ_u)`.
 
 - `python3 scripts/check-lean-sources.py` checks the module headers and file sizes.
 - `./scripts/verify-comparator.sh` checks that `Solution.lean` proves exactly the
-  fourteen statements in `Challenge.lean`. The challenge fixes all definitions and
+  eighteen statements in `Challenge.lean`. The challenge fixes all definitions and
   permits only the three axioms listed above. The
   [Palomar configuration](comparator.json) lists each declaration. The script uses
   the toolchain's comparator with NanoDa and con-ron and requires `bubblewrap`.

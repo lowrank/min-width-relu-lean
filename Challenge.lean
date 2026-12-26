@@ -1,12 +1,9 @@
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import MinWidthReLU.PeriodicData
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.ENat.Lattice
-public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Order.LiminfLimsup
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 @[expose] public section
 
@@ -19,9 +16,6 @@ specified threshold bounds from *The first output dimension that saves a ReLU ne
 -/
 
 namespace MinWidthReLU
-
-/-- `ℝ^n` with the Euclidean norm. -/
-abbrev E (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 /-- `σ` applied to every coordinate. -/
 noncomputable def coordwise (σ : ℝ → ℝ) {k : ℕ} (x : E k) : E k :=
@@ -91,79 +85,17 @@ the input dimension plus the output dimension. The empty infimum is infinity. -/
 noncomputable def firstSaving (d : ℕ) : ℕ∞ :=
   ⨅ (r : ℕ) (_ : 0 < r ∧ minWidth relu d r < ((d + r : ℕ) : ℕ∞)), (r : ℕ∞)
 
-/-- Iteration of the double suspension on chosen generators, in additive notation. -/
-def doubleSuspensions {G : ℕ → Type*} [∀ j, AddCommGroup (G j)]
-    (T : (j : ℕ) → G j →+ G (j+1)) (x : G 0) : (j : ℕ) → G j
-  | 0 => x
-  | j+1 => T j (doubleSuspensions T x j)
-
-structure OddSuspensionData (d s : ℕ) where
-  G : ℕ → Type
-  [group : ∀ j, AddCommGroup (G j)]
-  susp : (j : ℕ) → G j →+ G (j+1)
-  x : (j : ℕ) → G j
-  step : ∀ j < s, susp j (x j) = 3 • x (j+1)
-  order : addOrderOf (x s) = 3^(s+1)
-  exponent : ∀ y : G s, (3^(s+1) : ℕ) • y = 0
-  framed : IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) →
-    ∃ y : G s, doubleSuspensions susp (x 0) s = (3^(s+1) : ℕ) • y
-
-/-- Data supplied in even input dimension by Gray's ordinary homotopy classes,
-Serre's injective single suspension, and the degree obstruction for the cofiber. -/
-structure EvenSuspensionData (d s : ℕ) where
-  G : ℕ → Type
-  [group : ∀ j, AddCommGroup (G j)]
-  H : Type
-  [targetGroup : AddCommGroup H]
-  susp : (j : ℕ) → G j →+ G (j+1)
-  x : (j : ℕ) → G j
-  step : ∀ j < s+1, susp j (x j) = 3 • x (j+1)
-  prevOrder : addOrderOf (x s) = 3^(s+1)
-  lastOrder : addOrderOf (x (s+1)) = 3^(s+1)
-  single : G s →+ H
-  injective : Function.Injective single
-  attaching : IsUniversalWidth relu d (2*s+2) (d+(2*s+2)-1) →
-    doubleSuspensions susp (x 0) (s+1) = 0 → single (doubleSuspensions susp (x 0) s) = 0
-
-attribute [instance] OddSuspensionData.group EvenSuspensionData.group EvenSuspensionData.targetGroup
-
-/-- Geometric hypotheses still to be constructed in Lean, only in the
-two parity-specific index ranges where they are used. -/
-structure PeriodicObstructions : Prop where
-  odd : ∀ s i H, 1 ≤ s → padicValNat 3 i = s → s+1 ≤ H → H+2*s+2 ≤ i →
-    Nonempty (OddSuspensionData (2*H-1+4*i) s)
-  even : ∀ s i H, 1 ≤ s → padicValNat 3 i = s → 2*s+3 ≤ H → H+s+2 ≤ i →
-    Nonempty (EvenSuspensionData (2*H+4*i) s)
-
-/-- The first `k` coordinates. -/
-def proj {k w : ℕ} (h : k ≤ w) : E w →ₗ[ℝ] E k where
-  toFun x := WithLp.toLp 2 fun i => x (Fin.castLE h i)
-  map_add' x y := by ext i; simp
-  map_smul' c x := by ext i; simp
-
 /-- Uniform approximation of one prescribed state on one compact set. -/
 def NetworkApproxOn {d q : ℕ} (w : ℕ) (K : Set (E d)) (f : E d → E q) : Prop :=
   ∀ ε > 0, ∃ F : E d → E q, IsNetwork relu w F ∧ ∀ x ∈ K, ‖F x - f x‖ < ε
 
-/-- The geometry alone: first-coordinate projections of C¹ embeddings of
-balls approximate all continuous targets. Each embedding is specified by
-injectivity and injectivity of its derivative on the ball. -/
-def SmoothProjectedLifts (d p q : ℕ) (hpq : p ≤ q) : Prop :=
-  ∀ b : ℝ, 0 < b → ∀ f : E d → E p, Continuous f → ∀ ε > 0,
-    ∃ e : E d → E q, ContDiff ℝ 1 e ∧ Set.InjOn e (Metric.closedBall 0 b) ∧
-      (∀ x ∈ Metric.closedBall 0 b, Function.Injective (fderiv ℝ e x)) ∧
-      ∀ x ∈ Metric.closedBall 0 b, ‖proj hpq (e x) - f x‖ < ε
-
-/-- The projected approximations in the retraction theorem, on precisely the
-dimension blocks used in the estimate below powers of two. -/
-def RetractionBlockApproximations : Prop :=
-  ∀ (ℓ s d : ℕ), 1 ≤ s → 3*s ≤ ℓ →
-    let N := 2^(ℓ+1)-2*s
-    N-s ≤ d → d ≤ N → ∃ hpq, SmoothProjectedLifts d (N-s+1) (d+N-s) hpq
-
 theorem dyadic_le_firstSaving {k : ℕ} (hk : 2 ≤ k) :
     ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k) ∧
     ((2 * k + 1 : ℕ) : ℕ∞) ≤ firstSaving (2 ^ k - 1) := by
+  sorry
+
+theorem ambientProjectionDensity_of_universal {w d r : ℕ} (hd : d ≤ w) (hr : r ≤ w)
+    (hu : IsUniversalWidth relu d r w) : AmbientProjectionDensity d r w := by
   sorry
 
 theorem uniform_full_width_of_periodic (topology : PeriodicObstructions)
@@ -217,6 +149,17 @@ theorem near_power_real_firstSaving (geom : RetractionBlockApproximations)
     {a : ℝ} (ha : 0 < a) (ha' : a < 1) :
     ∀ᶠ k : ℕ in Filter.atTop, ∃ b : ℕ, firstSaving (2^k-⌊a*k⌋₊) ≤ b ∧
       (b:ℝ) + min (a/2) (1-a) * k ≤ ((2^k-⌊a*k⌋₊ : ℕ):ℝ) + 6 := by
+  sorry
+
+theorem firstSaving_le_iff_saved {d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r) :
+    firstSaving d ≤ r ↔ minWidth relu d r < ((d+r : ℕ) : ℕ∞) := by
+  sorry
+
+theorem combined_threshold_lower (topology : PeriodicObstructions) {d : ℕ} (hd : 192 ≤ d) :
+    ((max (R d + 1) (2 * Nat.log 3 (d/64) + 3) : ℕ) : ℕ∞) ≤ firstSaving d := by
+  sorry
+
+theorem radon_cutoff_one_two {d : ℕ} (h : d % 4 = 1 ∨ d % 4 = 2) : R d = 2 := by
   sorry
 
 end MinWidthReLU

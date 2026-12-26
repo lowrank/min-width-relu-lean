@@ -209,15 +209,6 @@ theorem networkApproxOn_embedding {d q : ℕ} {b : ℝ} (hb : 0 < b)
   change ‖F x + e 0 - e x‖ < ε
   rwa [show F x + e 0 - e x = F x - (e x - e 0) by abel]
 
-/-- The geometry alone: first-coordinate projections of C¹ embeddings of
-balls approximate all continuous targets. Each embedding is specified by
-injectivity and injectivity of its derivative on the ball. -/
-def SmoothProjectedLifts (d p q : ℕ) (hpq : p ≤ q) : Prop :=
-  ∀ b : ℝ, 0 < b → ∀ f : E d → E p, Continuous f → ∀ ε > 0,
-    ∃ e : E d → E q, ContDiff ℝ 1 e ∧ InjOn e (closedBall 0 b) ∧
-      (∀ x ∈ closedBall 0 b, Function.Injective (fderiv ℝ e x)) ∧
-      ∀ x ∈ closedBall 0 b, ‖proj hpq (e x) - f x‖ < ε
-
 /-- Realize a projected smooth lift by an actual ReLU network on a compact
 target set, deriving the network approximation from the embedding. -/
 theorem SmoothProjectedLifts.projected {d p q : ℕ} {hpq : p ≤ q}
