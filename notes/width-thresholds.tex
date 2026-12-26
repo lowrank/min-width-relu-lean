@@ -1,0 +1,218 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=magenta,urlcolor=black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\RP}{\mathbb{RP}}
+\newcommand{\T}{\mathbb T}
+\newcommand{\we}{w_{\mathrm{emb}}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Sq}{\mathrm{Sq}}
+\newcommand{\onto}{\twoheadrightarrow}
+\title{The first output dimension that saves a ReLU neuron}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.0em}
+\section{The threshold}
+
+Let $w(d,r)$ be the least hidden width for which fully connected ReLU networks of arbitrary depth are uniformly dense in $C([0,1]^d,\R^r)$. The affine maps may have biases. This gives the same width as approximation on every compact subset of $\R^d$, by coordinatewise extension to a cube. Hanin and Sellke proved $w(d,r)\le d+r$ \cite{HS}. For $d\ge2$ define
+\begin{equation}\label{eq:threshold}
+  m(d)=\min\{r\ge1:w(d,r)<d+r\}.
+\end{equation}
+The minimum exists since $w(d,r)\le\max\{2d+1,r\}+1$ \cite[Theorem 4.8]{Hwang}. We ask how long the equality $w(d,r)=d+r$ persists as the output dimension grows.
+
+The antipodal construction gives equality up to $R(d)=\max\{\rho(d),\rho(d+1)\}$, where $\rho$ is the Hurwitz--Radon number \cite{ZZ}. In particular, $m(2^k-1),m(2^k)\ge2k+1$ for $k\ge2$, whereas $R(2^k+1)=2$. Section~\ref{sec:log} gives a logarithmic lower bound valid in \emph{every} sufficiently large input dimension. Section~\ref{sec:upper} gives upper bounds near powers of two and exact widths for certain large output dimensions. Section~\ref{sec:half} reduces a possible limit $m(d)/d\to1/2$ on a subsequence to a question about integral first homology. The logarithmic upper bound $m(2^k+1)=O(k)$ and the set of subsequential limits of $m(d)/d$ remain open.
+
+\begin{lemma}\label{lem:output}
+For $d,r\ge1$, $w(d,r+1)\le w(d,r)+1$. Consequently, equality $w(d,R)=d+R$ implies $w(d,r)=d+r$ for $1\le r\le R$.
+\end{lemma}
+\begin{proof}
+Write a target as $(f,u)$, with $u$ scalar. A scalar max--min string approximates $u$ uniformly while retaining the $d$ input coordinates and using one further neuron \cite[Propositions 2 and 3]{HS}. Each update uses $\max\{v,\ell\}=\ell+(v-\ell)_+$ or $\min\{v,\ell\}=\ell-(\ell-v)_+$ with $\ell$ affine in the input. Translate the scalar output by a constant so that it is positive on the input cube. Run a width-$w(d,r)$ network for $f$, carrying the translated scalar through each layer in one extra coordinate. The affine output subtracts the constant. The width is at most $\max\{d+1,w(d,r)+1\}=w(d,r)+1$, since already $w(d,1)=d+1$ \cite{HS}. Iteration gives $w(d,R)\le w(d,r)+R-r$.
+\end{proof}
+
+\section{A logarithmic lower bound in every dimension}\label{sec:log}
+
+\begin{theorem}\label{thm:log}
+For integers $s\ge1$, $d\ge64\cdot 3^s$, and $1\le r\le2s+2$, one has $w(d,r)=d+r$. In particular,
+\begin{align}
+ m(d)&\ge 2\big\lfloor\log_3(d/64)\big\rfloor+3 \qquad(d\ge192),\label{eq:log}\\
+ \liminf_{d\to\infty}\frac{m(d)}{\log_2d}&\ge\frac{2}{\log_2 3}.\label{eq:slope}
+\end{align}
+\end{theorem}
+
+We give the two ways in which a framed level set obstructs a width saving. Write $E$ for suspension. A framing identifies the normal bundle of a closed submanifold with a product. Collapsing the complement of a framed tube represents its Pontryagin--Thom class. Adding one constant normal coordinate suspends this class \cite[Section 8.2]{DK}.
+
+\begin{lemma}\label{lem:framed}
+Suppose $2\le r\le R\le d$ and $c\in\pi_d(S^R)$. If width $d+r-1$ is universal, then
+\begin{equation}\label{eq:desusp}
+ E^{r-1}c\in \im\bigl(E^r:\pi_{d-1}(S^{R-1})\to\pi_{d+r-1}(S^{R+r-1})\bigr).
+\end{equation}
+There is a second obstruction. Let $X$ be a connected finite pointed complex of dimension at most $d-r-2$, with $d-r\ge3$. If $\gamma:S^{d-r-1}\to X$ satisfies
+\begin{equation}\label{eq:death}
+             E^{r-1}\gamma\ne0,\qquad E^r\gamma=0,
+\end{equation}
+then width $d+r-1$ is insufficient.
+\end{lemma}
+\begin{proof}
+Represent $c$ by a closed framed level set in the interior of the cube. In its normal disk $B^R$ prescribe the first $r$ coordinates as the target and keep the other $R-r$ as auxiliary functions. Extend the functions from a slightly larger tube by a cutoff. A sufficiently accurate network approximation is itself approximated by a projection of an ambient diffeomorphism of $\R^{d+r-1}$ \cite{Hwang,ZZ}. Choosing a small regular value of the projected and auxiliary functions gives the original framed class. Indeed the straight-line homotopy misses that value on the boundary of each tube, where the original normal coordinate has unit norm.
+
+In the input coordinates the level set has $r-1$ extra normal coordinates, so its collapse is $E^{r-1}c$. In the output coordinates it lies in the slice of codimension $r$ over the chosen value. A framing in that slice gives a class in $\pi_{d-1}(S^{R-1})$. To compare the framings, write the derivative in input coordinates as $(v,t)\mapsto(Dg\,v+At,Db\,v,t)$, where $g$ is the projection and $b$ comprises the auxiliary coordinates. Removing $At$ by a linear homotopy preserves surjectivity. The analogous removal in output coordinates splits off the $r$ normal coordinates of the slice. A reversal of orientation preserves the suspension image. This proves \eqref{eq:desusp}.
+
+For \eqref{eq:death}, form the cofiber $B=X\cup_\gamma D^{d-r}$ and let $q:B\to S^{d-r}$ collapse $X$. The top cell splits off in $E^rB$. Thus some $c:S^d\to E^r B$ has degree one after composition with $E^r q$. One suspension earlier, exactness and relative Hurewicz for $(E^{r-1}B,E^{r-1}X)$ give
+\begin{equation}\label{eq:degree}
+ \im (E^{r-1}q)_*=\{j\in\Z:j E^{r-1}\gamma=0\}\subset\pi_{d-1}(S^{d-1})=\Z .
+\end{equation}
+Here the boundary of the relative top-cell generator is the attaching class. The dimension hypothesis makes the pair $(d-2)$-connected, and $E^{r-1}X$ is simply connected.
+
+Use the same framed tube with a label in $B$. More explicitly, $E^r B_+\simeq S^r\vee E^rB$, where $B_+$ has a disjoint basepoint. Lift $c$ through the collapse onto the second summand. Off the basepoint of $E^rB_+$ the coordinates are in $\R^r\times B$. Perturb the first coordinate locally to take a regular value and restrict the second to its preimage. Contracting the normal disks recovers the original labeled collapse. The framing comparison above keeps the label fixed. A universal width $d+r-1$ would therefore give a labeled collapse in the output slice whose degree after $E^{r-1}q$ is $1$ or $-1$. Neither integer belongs to \eqref{eq:degree}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:log}]
+Set $L=3^s$. Choose $i$ among the first two multiples of $L$ at least $d/5$ so that $3\nmid i/L$. Then $\nu_3(i)=s$ and $d\le5i<d+10L$. With $H=\lceil d/2\rceil-2i$ this gives
+\begin{equation}\label{eq:window}
+ H>2L,\qquad H\ge2s+3,\qquad i\ge H+2s+2.
+\end{equation}
+Indeed $H>d/10-4L\ge2L$ and $i-H\ge d/10-1/2$. Set $r=2s+2$.
+
+\emph{Odd $d$.} Here $d=2H-1+4i$. For $j$ in the range $H-1\le j\le H+s$ consider the periodic groups
+\begin{equation}\label{eq:periodic}
+ G_j=v_1^{-1}\pi_{2j+4i-1}(S^{2j+1};3)\simeq\Z/3^{s+1}.
+\end{equation}
+The natural map from the ordinary $3$-local homotopy group onto $G_H$ is surjective. In this range double suspension carries a generator of $G_j$ to three times a generator of $G_{j+1}$, up to a unit. These statements use \eqref{eq:window}, Davis's computation \cite[Theorems 6.6 and 6.10]{Davis}, and the comparison with ordinary homotopy \cite[Section 6]{BD}. Choose $c\in\pi_d(S^{2H+1})$ mapping to a generator. The positive-stem group of this odd sphere is finite, so a $3$-primary integral representative exists.
+
+After $2s$ suspensions the image of $c$ in $G_{H+s}$ is $3^s$ times a generator and is nonzero. Suppose $E^{2s+1}c=E^{2s+2}\beta$. At the prime three, suspension from an odd sphere to the next even sphere is injective by Serre's splitting \cite{Serre}. Cancel the last suspension. The same splitting on the even sphere $S^{2H}$ writes $E\beta=E^2 u$ for some class $u$ on $S^{2H-1}$ (the Whitehead-product summand suspends to zero). This would put $E^{2s}c$ in the image of $s+1$ double suspensions from $G_{H-1}$, which is zero by \eqref{eq:periodic}. This contradicts \eqref{eq:desusp} with $R=2H+1$.
+
+\emph{Even $d$.} Here $d=2H+4i$. Put $a=H-s-1$. All indices from $a$ to $a+s+1=H$ lie between $s+2$ and $i-s-2$ by \eqref{eq:window}. In this range Gray constructs classes in ordinary $3$-local homotopy, with generators chosen compatibly, satisfying
+\begin{equation}\label{eq:gray}
+ x_j\in\pi_{2j+4i-1}(S^{2j+1})_{(3)},\qquad
+ |x_j|=3^{s+1},\qquad E^2x_j=3x_{j+1}.
+\end{equation}
+See the table on pp.~95--96 and Theorem~12(b),(d) in \cite{Gray}. Hence $E^{2s}x_a=3^s x_{a+s}\ne0$ and $E^{2s+2}x_a=0$. The intervening single suspension is injective at three. The source degree is $2a+4i-1=d-r-1$. Taking the integral $3$-primary representative of $x_a$ gives \eqref{eq:death} for $X=S^{2a+1}$, whose dimension is at most $d-r-2$. The use of ordinary homotopy in \eqref{eq:gray} supplies the null-homotopy needed in the cofiber argument.
+
+Lemma~\ref{lem:output} now gives every smaller output. Choosing $s=\lfloor\log_3(d/64)\rfloor$ gives \eqref{eq:log}, and division by $\log_2d$ gives \eqref{eq:slope}.
+\end{proof}
+
+\section{Where an output can be saved}\label{sec:upper}
+
+Write $\pi_p$ for projection onto the first $p$ coordinates. Let $\we(d,p)$ be the least $q\ge\max\{d,p\}$ for which projections $\pi_p e$ of smooth embeddings $e:[0,1]^d\to\R^q$ approximate every $p$-output target uniformly. We use
+\begin{equation}\label{eq:transfer}
+ \we(d,p+1)\le w(d,p+1)\le \we(d,p)+1 .
+\end{equation}
+For the first inequality use Hwang's lifting bound \cite[Corollary 4.6]{Hwang}. For the second, approximate the first $p$ coordinates by $\pi_p e$. The last target $u$ defines the continuous function $u\circ e^{-1}$ on the compact image. Approximate it by a max--min string as in Lemma~\ref{lem:output}, retaining all $q$ coordinates of that image. A width-$(q+1)$ network approximates $e$ itself \cite[Lemmas 4.1 and 4.3]{Hwang}. Uniform continuity of the fixed string on a neighborhood of the image allows substitution of this network. Thus a geometric saving at $p$ outputs gives a network saving at $p+1$.
+
+\begin{theorem}\label{thm:interval}
+Let $s\ge1$, $\ell\ge3s$, and $N=2^{\ell+1}-2s$. For $N-s\le d\le N$,
+\begin{equation}\label{eq:interval}
+ \we(d,N-s+1)\le d+N-s,\qquad m(d)\le N-s+2.
+\end{equation}
+For fixed $0<a<1$ and $d_k=2^k-\lfloor ak\rfloor$, this implies
+\begin{equation}\label{eq:near}
+ m(d_k)\le d_k-\min\{a/2,1-a\}\,k+O(1).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Put $p=N-s+1\le d+1$. Extend the target from a cube in a chart of $S^d$, append zeros, and approximate it uniformly by a generic immersion $F:S^d\to\R^{d+1}$. For the $C^0$ approximation, put the compact image in a coordinate ball of $S^{d+1}$. The standard immersion is in the same homotopy class, and a sufficiently close approximation stays in that chart \cite[Proposition 1.8]{Akh}. The unordered double points of $F$ form a closed $(d-1)$-manifold $C$. Local injectivity and compactness exclude accumulation at the diagonal. Write $\lambda$ for the real line associated with the cover ordering the two sheets. For the double immersion $C\to\R^{d+1}$ the sum and difference of the two oriented sheet normals give the normal bundle $\one\oplus\lambda$. In particular $\lambda$ is the orientation line of $C$. Compressing the trivial normal direction gives an immersion $g:C\to\R^d$ \cite[Theorem 4.4 and addendum (vi)]{RS}.
+
+Translate so that $g_d>0$. The map
+\[
+ (u,\theta)\longmapsto
+   (g_1(u),\ldots,g_{d-1}(u),g_d(u)\cos\theta,g_d(u)\sin\theta)
+\]
+immerses $C\times S^1$ in $\R^{d+1}$, since the circle derivative is nonzero and perpendicular to the other derivatives. Iterate $N-d$ times. The orientation line of $C\times\T^{N-d}$ restricts to $\lambda$ on $C$. Akhmet'ev's retraction lemma classifies this line by a map to $\RP^{N-s-2}$ \cite[Lemma 3.1]{Akh}. The resulting odd map of the ordering cover to $S^{N-s-2}$ allows $N-s-1$ smooth heights to lift $F$ to an embedding \cite[Theorem 1]{MelLift}. Its dimension hypothesis is $2(d+N-s)\ge3(d+1)$, since $d\le N$ and $N\ge2s+3$. An empty double locus requires no separation. Restricting to the cube and applying \eqref{eq:transfer} proves \eqref{eq:interval}.
+
+For \eqref{eq:near} put $t=\lfloor ak\rfloor$ and $s=\min\{\lfloor t/2\rfloor,\lfloor(k-1)/3\rfloor\}$. Eventually $2s\le t\le3s$. Apply \eqref{eq:interval} with $\ell=k-1$. Then $d_k-m(d_k)\ge3s-t-2=\min\{t/2,k-t\}+O(1)$.
+\end{proof}
+
+The same double-point construction gives a bound for every $d\ge8$, as well as $d=4,5,6$. The compressed hypersurface $C^{d-1}\to\R^d$ has $w_1(TC)^{d-1}=0$ for $d\notin\{1,3,7\}$ \cite[Lemma 9]{MelSphere}. Since $w_1(TC)=w_1(\lambda)$, Theorem~5 of the same paper makes $(F,0):S^d\to\R^{2d}$ uniformly approximable by embeddings. In particular,
+\begin{equation}\label{eq:general}
+             \we(d,d+1)\le2d,\qquad w(d,d+2)\le2d+1,\qquad m(d)\le d+2 .
+\end{equation}
+At $d=2^k+1$, $k\ge2$, this gives $m(2^k+1)\le2^k+3$.
+
+\begin{proposition}\label{prop:exact}
+Suppose $h\in\{2,4,8\}$ is the largest power of two dividing $d+1$, and $d\ge h$. Then
+\begin{equation}\label{eq:exact}
+                   w(d,2d-h+1)=2d+1 .
+\end{equation}
+In particular, $w(11,19)=23$ and $w(23,39)=47$.
+\end{proposition}
+\begin{proof}
+For the upper bound, extend a target to $\T^d$ and approximate it by a smooth self-transverse map into $\R^{2d-h}$. Both manifolds are stably parallelizable. The double-point vanishing result in \cite[Section 0]{MelSphere} applies since $h=2^{\nu_2(d+1)}$. By Theorem~5 there, adjoining $h$ zero coordinates gives a map uniformly approximable by embeddings in $\R^{2d}$. Restricting to the cube and using \eqref{eq:transfer} gives the desired upper bound.
+
+For the lower bound put $q=h-1$, $t=d-q$, and $p=q+2t$. Place a round $S^q$ with trivial rank-$t$ normal bundle in the input cube. Embed $Y=\RP^q$ in $\R^p$, with embedding $j$. Multiplication by a unit complex number, quaternion or octonion trivializes $h\gamma$ over $Y$, where $\gamma$ is the tautological line. The $q$ tangent frame vectors descend to $Y$. Thus the normal bundle of $j$ is stably trivial, and its rank $2t>q$ makes it trivial. The two copies of $\R^t$ indexed by $u,-u$ form the bundle $t\one\oplus t\gamma$ over $Y$. It too is trivial since $h\mid t$. Identify it with the normal bundle of $j$, and denote the inclusion of the copy at $u$ by $I_u$. Define the target in a tube by
+\begin{equation}\label{eq:sheets}
+                F(u,v)=j([u])+I_uv
+\end{equation}
+and extend smoothly by a cutoff. At $u,-u$ the two sheets coincide and their differentials span $\R^p$.
+
+Here is why a small perturbation of \eqref{eq:sheets} still cannot be separated by $q$ heights. The differential of the output difference on the pair is onto. Its metric right inverse gives a continuous disk of pairs parametrized by $z\in B^p_r$ with output difference $z+O(r^2)$, uniformly in $u$. Swapping $u$ to $-u$ exchanges the pair and replaces $z$ by $-z$. For a close perturbation the difference on the disk boundary is homotopic to $z$ through nonzero vectors. On the quotient disk bundle $D(p\gamma)$ the common-zero obstruction for this difference and the $q$ height differences is $U_{p\gamma}\smile w_1(\gamma)^q$. It is nonzero by the Thom isomorphism since $w_1(\gamma)^q\ne0$ on $\RP^q$. Thus $\we(d,p)>p+q=2d$. The lifting bound in \eqref{eq:transfer} gives the lower bound in \eqref{eq:exact}.
+\end{proof}
+
+\section{Can the threshold approach half the input dimension?}\label{sec:half}
+
+Take $d=2^k-2$, $k\ge5$. Mahowald's stable class of degree $2^{k-1}$ has sphere of origin $S^{2^{k-1}-2}$ \cite[Theorem 1 and p.~249]{Mah}. It gives a class $c$ on that sphere which cannot satisfy \eqref{eq:desusp} at $r=R=2^{k-1}-2$, since stabilizing such an equality would give a representative on $S^{R-1}$. Lemma~\ref{lem:output} and Theorem~\ref{thm:interval} with $s=1$ therefore give
+\begin{equation}\label{eq:halfknown}
+                      d/2\le m(d)\le d+1 .
+\end{equation}
+
+For a generic hypersurface immersion $F:S^d\to\R^{d+1}$, retain the notation $C,\lambda$ of Theorem~\ref{thm:interval} and write $x=w_1(\lambda)$. Its normal bundle calculation gives $w(TC)=(1+x)^{-1}$. Let $b=2^{\lfloor\log_2(d+1)\rfloor}-1$. The inverse total Steenrod square sends $x$ to $H(x)=x+x^2+x^4+\cdots$. Since $H(t)(1+H(t))=t$, the total Wu class, truncated above $d-1$, is
+\begin{equation}\label{eq:wu}
+        v(C)=(1+H(x))^{-1}=1+x+x^3+x^7+\cdots .
+\end{equation}
+The degree-$b$ Wu class vanishes because $2b>d-1$ \cite[Section 11]{MS}. Hence $x^b=0$. In the orientation coefficients, $e(b\lambda)$ reduces to $x^b$ and is therefore divisible by two. Since $2e(\lambda)=0$, the Euler product formula gives $e((b+1)\lambda)=0$. On each block $2^j-1\le d\le2^{j+1}-2$, the ratio $b/d$ runs from $1$ to $1/2$ in steps of at most $1/(2^j-1)$. This describes the subsequential limits of the exponent in \eqref{eq:wu}. A width bound requires a nowhere-zero section over all of $C$.
+
+\begin{proposition}\label{prop:half}
+Let $h\ge16$ be a power of two, $h+1\le d\le2h-2$, and $p=h+2$. Then $\we(d,p)\le d+p-1$ if and only if, for each continuous target $f$ and each $\varepsilon>0$, there is a generic immersion $F:S^d\to\R^{d+1}$ with $\|\pi_p F-f\|_{[0,1]^d}<\varepsilon$ satisfying the following condition. Some transverse section of $(h-2)\lambda$ on $C$ has zero manifold $Z$ such that
+\begin{equation}\label{eq:torsion}
+                   w_1(TZ)\big|_{\mathrm{Tor}\,H_1(Z;\Z)}=0 .
+\end{equation}
+The empty zero manifold satisfies this condition.
+\end{proposition}
+\begin{proof}
+For fixed $F$, Melikhov's lifting theorem identifies the existence of $h$ separating heights with a nowhere-zero section of $h\lambda$, since $2(d+1+h)\ge3(d+1)$ \cite[Theorem 1]{MelLift}. Split $h\lambda=(h-2)\lambda\oplus2\lambda$. Make the first component transverse to zero. The second has to be nonzero only on its zero manifold $Z$. Conversely a section of $2\lambda$ nonzero on $Z$ extends with a tubular neighborhood and a cutoff, producing the required pair of sections. The normal bundle of $Z$ is $(h-2)\lambda|_Z$, so $\dim Z=d-h+1$ and $w_1(TZ)=x|_Z$. A unit section of $2\lambda|_Z$ is equivalent to classifying $\lambda|_Z$ by $\RP^1=S^1$. This means $x|_Z$ lifts to integral degree-one cohomology. A character of a finitely generated abelian group lifts to $\Z$ exactly when it kills torsion, by choosing lifts on a free basis. This proves \eqref{eq:torsion} for a fixed $F$.
+
+An immersion with these heights gives the geometric bound on restriction. Conversely, apply the bound to an extension of $f$ to a larger cube and restrict the resulting embedding to a ball containing the original cube. Trivialize its normal bundle. Thicken the ball along one normal and round the boundary away from the original cube. The resulting embedded $S^d$ keeps $h$ independent normal fields. An arbitrarily small multi-compression makes its projection to $\R^{d+1}$ an immersion \cite[Corollary 4.5]{RS}. A small generic perturbation of the projection preserves the full embedding and the required accuracy. The other $h$ coordinates give the desired heights.
+\end{proof}
+
+At $d=2^k-2$ take $h=2^{k-1}$, so $p=d/2+3$. If \eqref{eq:torsion} can be achieved for every target along an infinite subsequence, \eqref{eq:transfer} and \eqref{eq:halfknown} give
+\begin{equation}\label{eq:conditional}
+                    d/2\le m(d)\le d/2+4
+\end{equation}
+there. In particular $1/2$ would be a subsequential limit. The remaining issue is the integral lift. For example, a character nonzero on a cyclic summand of order four can lift modulo four and still fail \eqref{eq:torsion}. One needs control of the double loci and sections realizable for each target.
+
+There is also a constraint on the proposed logarithmic upper bound. The three differences $m(n)-m(n+1)$ from $n=2^k-2$ through $2^k$ sum to $m(2^k-2)-m(2^k+1)$. Thus \eqref{eq:halfknown} implies
+\[
+ \max_{2^k-2\le n\le2^k}\bigl(m(n)-m(n+1)\bigr)
+       \ge \frac{2^{k-1}-1-m(2^k+1)}{3}.
+\]
+A bound $m(2^k+1)=O(k)$ would force a drop of order $2^k$ in one of three successive dimensions. Neither \eqref{eq:near} nor \eqref{eq:conditional} supplies such an upper bound.
+
+\section*{Formalization}
+The accompanying Lean 4.35 development uses the repository's definition of uniform approximation on compact sets. It proves Lemma~\ref{lem:output}'s extra-neuron construction, the Hurwitz--Radon threshold bound on both dyadic sequences, the selection of the indices in \eqref{eq:window}, the suspension arithmetic in \eqref{eq:gray}, the character-lifting criterion in \eqref{eq:torsion}, and the full interval of subsequential limits of the explicit exponent $b/d$. For \eqref{eq:transfer} it checks the extra output from a projected embedding once the embedding and its network approximation are supplied. The all-dimensional estimates \eqref{eq:log} and \eqref{eq:slope} in Lean take explicit hypotheses for the odd and even homotopy computations and the framed and labeled level-set implications. The antipodal-family obstruction for any sphere dimension is also checked. The geometric constructions used in \eqref{eq:interval}, \eqref{eq:exact}, and Proposition~\ref{prop:half} are inputs from the written argument. The repository README lists the theorem names and their hypotheses.
+
+\begin{thebibliography}{99}\small
+\bibitem{Akh} P. M. Akhmet'ev, \href{https://doi.org/10.1070/RM2000v055n03ABEH000290}{Embedding of compacta, stable homotopy groups of spheres, and singularity theory}, Russian Math. Surveys 55 (2000), 405--462.
+\bibitem{BD} M. Bendersky and D. M. Davis, \href{https://doi.org/10.1515/form.2003.012}{Compositions in the $v_1$-periodic homotopy groups of spheres}, Forum Math. 15 (2003), 37--56.
+\bibitem{DK} J. F. Davis and P. Kirk, \emph{Lecture Notes in Algebraic Topology}, AMS, 2001.
+\bibitem{Davis} D. M. Davis, \href{https://www.lehigh.edu/~dmd1/survey.html}{Computing $v_1$-periodic homotopy groups of spheres and some compact Lie groups}, Handbook of Algebraic Topology (1995), 993--1048.
+\bibitem{Gray} B. Gray, \href{https://doi.org/10.1017/S0305004100061971}{Unstable families related to the image of $J$}, Math. Proc. Cambridge Philos. Soc. 96 (1984), 95--113.
+\bibitem{HS} B. Hanin and M. Sellke, \href{https://arxiv.org/abs/1710.11278}{Approximating continuous functions by ReLU nets of minimal width}, arXiv:1710.11278.
+\bibitem{Hwang} G. Hwang, \href{https://arxiv.org/abs/2308.15873}{Minimum width for deep, narrow MLP: A diffeomorphism approach}, NeurIPS 38 (2025).
+\bibitem{Mah} M. Mahowald, \href{https://doi.org/10.1016/0040-9383(77)90005-2}{A new infinite family in $\,{}_2\pi_*^S$}, Topology 16 (1977), 249--256.
+\bibitem{MelSphere} S. A. Melikhov, \href{https://arxiv.org/abs/math/0305158}{Sphere eversions and realization of mappings}, Proc. Steklov Inst. Math. 247 (2004), 143--163.
+\bibitem{MelLift} S. A. Melikhov, \href{https://arxiv.org/abs/1711.03518}{Lifting generic maps to embeddings. The double point obstruction}, Essays on Topology (2025), 237--288.
+\bibitem{MS} J. W. Milnor and J. D. Stasheff, \emph{Characteristic Classes}, Princeton University Press, 1974.
+\bibitem{RS} C. Rourke and B. Sanderson, \href{https://doi.org/10.2140/gt.2001.5.399}{The compression theorem I}, Geom. Topol. 5 (2001), 399--429.
+\bibitem{Serre} J.-P. Serre, \href{https://doi.org/10.2307/1969789}{Groupes d'homotopie et classes de groupes ab\'eliens}, Ann. of Math. 58 (1953), 258--294.
+\bibitem{ZZ} Y. Zhong and J. Zhou, \href{https://github.com/lowrank/min-width-relu-lean}{Minimal width for uniform approximation by ReLU networks via antipodal coincidences}, manuscript, 2026.
+\end{thebibliography}
+\end{document}

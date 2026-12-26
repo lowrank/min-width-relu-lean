@@ -29,6 +29,27 @@ lake build
 The project uses Lean 4.35.0 and Mathlib v4.35.0. The build reports three `sorry`
 warnings, all from `Challenge.lean`, which only states the theorems.
 
+## The first width saving
+
+Let `m(d)` be the first positive output dimension `r` for which `W_ReLU(d,r) < d+r`.
+The [research note (PDF)](notes/width-thresholds.pdf) gives the written arguments and references.
+The [LaTeX source](notes/width-thresholds.tex) builds on its own.
+
+For every integer `s ≥ 1`, the note proves full width through `2s+2` outputs when
+`d ≥ 64·3^s`. Thus `m(d) ≥ 2⌊log₃(d/64)⌋+3` for `d ≥ 192`, with lower
+asymptotic coefficient `2/log₂(3)`. Its upper bounds near powers of two still
+have leading term `d`. Whether `m(2^k+1) = O(k)` remains open.
+
+| Lean result | What the proof checks |
+|---|---|
+| [`dyadic_le_firstSaving`](MinWidthReLU/Threshold.lean) | The unconditional bounds `m(2^k−1), m(2^k) ≥ 2k+1` for `k ≥ 2`, from the repository's Hurwitz–Radon theorem. |
+| [`minWidth_add_output`](MinWidthReLU/OutputExtension.lean) | A ReLU network for one more output with one extra hidden neuron, uniformly on arbitrary compact input sets. |
+| [`logarithmic_le_firstSaving` and `logarithmic_slope`](MinWidthReLU/LogLower.lean) | From the explicit hypothesis `PeriodicObstructions`, the finite bound and every asymptotic coefficient below `2/log₂(3)`. Lean verifies the exact 3-adic indices, the order and suspension calculations from the tower data, and propagation to all smaller outputs. Constructing the towers in sphere homotopy and proving the framed and labeled level-set implications remain external. |
+| [`universal_of_projected`](MinWidthReLU/ProjectedWidth.lean) | Given projected embeddings and network approximations to the embeddings themselves, one further output costs one neuron. |
+| [`near_power_firstSaving` and `exact_width_of_fiberPairing`](MinWidthReLU/WidthBounds.lean) | The bounds on the interval below a power of two and the exact-width criterion, with the required geometric data as hypotheses. The note constructs the data for `W(11,19)=23` and `W(23,39)=47`. |
+| [`integral_lift_iff_kills_torsion`](MinWidthReLU/Orientation.lean) | The integral lift criterion for a character of any finitely generated abelian group, including the obstruction on an order-four summand. |
+| [`wu_ratio_cluster_iff` and `half_ratio_of_bounds`](MinWidthReLU/WidthRatios.lean) | The explicit Wu exponent has normalized cluster set `[1/2,1]`. For the actual width threshold, matching bounds along a subsequence would give the limit `1/2` there. |
+
 ## Two proofs
 
 The repository contains two complete proofs of all three theorems.

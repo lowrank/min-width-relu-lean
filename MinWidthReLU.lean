@@ -17,3 +17,10 @@ public import MinWidthReLU.Main
 public import MinWidthReLU.Direct
 public import MinWidthReLU.Phillips
 public import MinWidthReLU.PhillipsRoute
+public import MinWidthReLU.Threshold
+public import MinWidthReLU.OutputExtension
+public import MinWidthReLU.LogLower
+public import MinWidthReLU.ProjectedWidth
+public import MinWidthReLU.Orientation
+public import MinWidthReLU.WidthBounds
+public import MinWidthReLU.WidthRatios
